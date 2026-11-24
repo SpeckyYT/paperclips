@@ -225,6 +225,53 @@ impl PaperClips {
         factory.factory_cost *= cost_multiplier;
     }
 
+    pub fn make_wire_drone(&mut self, amount: u32) {
+        let factory = &mut self.factory;
+        let unused_clips = &mut self.business.unused_clips;
+
+        if !factory.wire_drone_flag {
+            return;
+        }
+
+        for _ in 0..amount {
+            if *unused_clips < factory.wire_drone_cost {
+                break;
+            }
+
+            *unused_clips -= factory.wire_drone_cost;
+            factory.wire_drone_bill += factory.wire_drone_cost;
+            factory.wire_drone_level += 1.0;
+            factory.wire_drone_cost =
+                (factory.wire_drone_level + 1.0).powf(2.25) * WIRE_DRONE_COST;
+        }
+
+        factory.update_wire_drone_prices();
+        // TODO: check `updateUpgrades()`
+    }
+
+    pub fn make_harvester(&mut self, amount: u32) {
+        let factory = &mut self.factory;
+        let unused_clips = &mut self.business.unused_clips;
+
+        if !factory.harvester_flag {
+            return;
+        }
+
+        for _ in 0..amount {
+            if *unused_clips < factory.harvester_cost {
+                break;
+            }
+
+            *unused_clips -= factory.harvester_cost;
+            factory.harvester_bill += factory.harvester_cost;
+            factory.harvester_level += 1.0;
+            factory.harvester_cost =
+                (factory.harvester_level + 1.0).powf(2.25) * HARVESTER_COST;
+        }
+
+        factory.update_harvester_drone_prices();
+    }
+
     pub fn factory_reboot(&mut self) {
         self.factory.factory_level = 0.0;
         self.business.unused_clips += take(&mut self.factory.factory_bill);

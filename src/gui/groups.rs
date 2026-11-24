@@ -476,60 +476,94 @@ impl Gui {
 
     /// # #harvesterDiv
     pub fn draw_harvester_div(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
         ui.horizontal(|ui| {
-            if ui.button("Harvester Drone").clicked() {
-                // TODO: makeHarvester(1)
-            }
+            ui.add_enabled_ui(
+                pc.factory.harvester_flag
+                    && pc.business.unused_clips >= pc.factory.harvester_cost,
+                |ui| {
+                    if ui.button("Harvester Drone").clicked() {
+                        pc.make_harvester(1);
+                    }
+                },
+            );
         });
-        // TODO: disable
+
         ui.horizontal(|ui| {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
-                if ui.button(title).clicked() {
-                    // TODO: makeHarvester(amount)
-                }
+                ui.add_enabled_ui(
+                    pc.factory.harvester_flag
+                        && pc.business.unused_clips >= pc.factory.harvester_cost,
+                    |ui| {
+                        if ui.button(title).clicked() {
+                            pc.make_harvester(amount);
+                        }
+                    },
+                );
             }
         });
 
         {
             let resp = ui.button("Disassemble All");
             if resp.clicked() {
-                self.paperclips.harvester_reboot();
+                pc.harvester_reboot();
             }
-            resp.on_hover_text(number_cruncher(self.paperclips.factory.harvester_level.into(), None));
+            resp.on_hover_text(number_cruncher(pc.factory.harvester_level.into(), None));
         }
 
         ui.add_space(10.0);
 
-        ui.label(format!("Cost: {} clips", 0)); // TODO
+        ui.label(format!(
+            "Cost: {} clips",
+            number_cruncher(pc.factory.harvester_cost, Some(1))
+        ));
     }
 
     /// # #wireDroneDiv
     pub fn draw_wire_drone_div(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
         ui.horizontal(|ui| {
-            if ui.button("Wire Drone").clicked() {
-                // TODO: makeWireDrone(1)
-            }
+            ui.add_enabled_ui(
+                pc.factory.wire_drone_flag
+                    && pc.business.unused_clips >= pc.factory.wire_drone_cost,
+                |ui| {
+                    if ui.button("Wire Drone").clicked() {
+                        pc.make_wire_drone(1);
+                    }
+                },
+            );
         });
-        // TODO: disable
+
         ui.horizontal(|ui| {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
-                if ui.button(title).clicked() {
-                    // TODO: makeWireDrone(amount)
-                }
+                ui.add_enabled_ui(
+                    pc.factory.wire_drone_flag
+                        && pc.business.unused_clips >= pc.factory.wire_drone_cost,
+                    |ui| {
+                        if ui.button(title).clicked() {
+                            pc.make_wire_drone(amount);
+                        }
+                    },
+                );
             }
         });
 
         {
             let resp = ui.button("Disassemble All");
             if resp.clicked() {
-                self.paperclips.wire_drone_reboot();
+                pc.wire_drone_reboot();
             }
-            resp.on_hover_text(number_cruncher(self.paperclips.factory.wire_drone_level.into(), None));
+            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level.into(), None));
         }
 
         ui.add_space(10.0);
 
-        ui.label(format!("Cost: {} clips", 0)); // TODO
+        ui.label(format!(
+            "Cost: {} clips",
+            number_cruncher(pc.factory.wire_drone_cost, Some(1))
+        ));
     }
 
     /// # #spaceDiv
