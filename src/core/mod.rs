@@ -147,7 +147,7 @@ impl PaperClips {
 
         // Then Other Probe Functions
         if self.space.space_flag {
-            self.space.probe_count = self.space.probe_count.min(0.0);
+            self.space.probe_count = self.space.probe_count.max(0.0);
             self.encounter_hazards();
             self.spawn_factories();
             self.spawn_harvesters();

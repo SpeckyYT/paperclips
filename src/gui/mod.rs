@@ -21,6 +21,7 @@ pub struct Gui {
 
     last_main_update: Instant,
     last_combat_update: Instant,
+    strategy_grid_hovered: bool,
 }
 
 impl Default for Gui {
@@ -36,6 +37,7 @@ impl Default for Gui {
 
             last_main_update: Instant::now(),
             last_combat_update: Instant::now(),
+            strategy_grid_hovered: false,
         }
     }
 }

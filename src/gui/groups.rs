@@ -382,14 +382,13 @@ impl Gui {
                 let mut frame = Frame::NONE.begin(ui);
                 let f_ui = &mut frame.content_ui;
 
-                static mut HOVERED: bool = false;
-                if self.paperclips.strategy.results_flag && !unsafe { HOVERED } {
+                if self.paperclips.strategy.results_flag && !self.strategy_grid_hovered {
                     self.draw_strats_results(f_ui);
                 } else {
                     self.draw_payoff_grid(f_ui);
                 }
                 let resp = frame.end(ui);
-                unsafe { HOVERED = resp.hovered(); }
+                self.strategy_grid_hovered = resp.hovered();
             });
 
             let pc = &mut self.paperclips;
