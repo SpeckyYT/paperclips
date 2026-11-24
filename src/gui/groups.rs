@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
-use paperclips::{console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -494,7 +494,7 @@ impl Gui {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
                 ui.add_enabled_ui(
                     pc.factory.harvester_flag
-                        && pc.business.unused_clips >= pc.factory.harvester_cost,
+                        && pc.business.unused_clips >= pc.factory.harvester_cost * amount as Float,
                     |ui| {
                         if ui.button(title).clicked() {
                             pc.make_harvester(amount);
@@ -540,7 +540,7 @@ impl Gui {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
                 ui.add_enabled_ui(
                     pc.factory.wire_drone_flag
-                        && pc.business.unused_clips >= pc.factory.wire_drone_cost,
+                        && pc.business.unused_clips >= pc.factory.wire_drone_cost * amount as Float,
                     |ui| {
                         if ui.button(title).clicked() {
                             pc.make_wire_drone(amount);
