@@ -202,6 +202,29 @@ impl Default for Factory {
 }
 
 impl PaperClips {
+    pub fn make_factory(&mut self) {
+        let factory = &mut self.factory;
+        let unused_clips = &mut self.business.unused_clips;
+
+        if !factory.factory_flag || *unused_clips < factory.factory_cost {
+            return;
+        }
+
+        *unused_clips -= factory.factory_cost;
+        factory.factory_bill += factory.factory_cost;
+        factory.factory_level += 1.0;
+
+        let cost_multiplier = match factory.factory_level as u32 {
+            1..=7 => 11.0 - factory.factory_level,
+            8..=12 => 2.0,
+            13..=19 => 1.5,
+            20..=38 => 1.25,
+            39..=78 => 1.15,
+            _ => 1.1, // ["79-98", "99-198", "199-"] ranges are all 1.1
+        };
+        factory.factory_cost *= cost_multiplier;
+    }
+
     pub fn factory_reboot(&mut self) {
         self.factory.factory_level = 0.0;
         self.business.unused_clips += take(&mut self.factory.factory_bill);

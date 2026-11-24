@@ -419,9 +419,15 @@ impl Gui {
     
             // #factoryDiv
             ui.horizontal(|ui| {
-                if ui.button("Clip Factory").clicked() {
-                    // TODO: makeFactory();
-                }
+                ui.add_enabled_ui(
+                    pc.factory.factory_flag
+                        && pc.business.unused_clips >= pc.factory.factory_cost,
+                    |ui| {
+                        if ui.button("Clip Factory").clicked() {
+                            pc.make_factory();
+                        }
+                    },
+                );
                 ui.label(pc.factory.factory_level.to_string());
             });
             {
@@ -432,7 +438,10 @@ impl Gui {
                 resp.on_hover_text(number_cruncher(pc.factory.factory_level.into(), Some(1)));
             }
             ui.add_space(10.0);
-            ui.label(format!("Cost: {} clips", 0)); // TODO
+            ui.label(format!(
+                "Cost: {} clips",
+                number_cruncher(pc.factory.factory_cost, Some(1))
+            ));
             ui.add_space(10.0);
             ui.label(format!("Wire: {} inches", pc.wire.count));
             ui.label(format!("Factories: {}", pc.factory.factory_level));
