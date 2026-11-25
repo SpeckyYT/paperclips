@@ -198,60 +198,56 @@ impl PaperClips {
 
         let ooda = if combat.attack_speed_flag { space.probe_speed * 0.2 } else { 0.0 };
 
-        for x in 0..GRID_WIDTH {
-            for y in 0..GRID_HEIGHT {
-                let cell = &mut grid[x][y];
+        for cell in grid.iter_mut().flatten() {
+            // First Check if there are enough ships in this cell to do combat
+            if cell.ships.len() < 2 { continue }
 
-                // First Check if there are enough ships in this cell to do combat
-                if cell.ships.len() < 2 { continue }
+            let mut teams = (0, 0);
 
-                let mut teams = (0, 0);
+            // Now count how many ships for each team in this cell;
+            for s in cell.ships.iter().filter(|s| s.status == Status::Alive) {
+                let team = match s.team {
+                    Team::Left => &mut teams.0,
+                    Team::Right => &mut teams.1,
+                };
+                *team += 1;
+            }
+            if teams.0 == 0 || teams.1 == 0 { continue }
 
-                // Now count how many ships for each team in this cell;
-                for s in cell.ships.iter().filter(|s| s.status == Status::Alive) {
-                    let team = match s.team {
-                        Team::Left => &mut teams.0,
-                        Team::Right => &mut teams.1,
+            // now we have at least one ship of each team in this cell. 
+            // roll a weighted die to see if each ship gets killed
+
+            for s in &mut cell.ships {
+                let (dice_roll, death_threshold) = match s.team {
+                    Team::Left => (
+                        self.rng.random_float(true) * dx
+                            * (teams.1 as Float / teams.0 as Float) * 0.5,
+                        DEATH_THRESHOLD + ooda,
+                    ),
+                    Team::Right => (
+                        self.rng.random_float(false) * px + space.probe_count * 0.1
+                            * (teams.0 as Float / teams.1 as Float) * 0.5,
+                        DEATH_THRESHOLD,
+                    ),
+                };
+
+                if dice_roll > death_threshold {
+                    s.status = Status::Dead(0);
+                    let (count, collector) = match s.team {
+                        Team::Left => {
+                            teams.0 -= 1;
+                            combat.ship_count.0 -= 1;
+                            (&mut space.probe_count, &mut space.probes_lost_combat)
+                        }
+                        Team::Right => {
+                            teams.1 -= 1;
+                            combat.ship_count.1 -= 1;
+                            (&mut space.drifter_count, &mut space.drifters_killed)
+                        }
                     };
-                    *team += 1;
-                }
-                if teams.0 == 0 || teams.1 == 0 { continue }
-
-                // now we have at least one ship of each team in this cell. 
-                // roll a weighted die to see if each ship gets killed
-
-                for s in &mut cell.ships {
-                    let (dice_roll, death_threshold) = match s.team {
-                        Team::Left => (
-                            self.rng.random_float(true) * dx
-                                * (teams.1 as Float / teams.0 as Float) * 0.5,
-                            DEATH_THRESHOLD + ooda,
-                        ),
-                        Team::Right => (
-                            self.rng.random_float(false) * px + space.probe_count * 0.1
-                                * (teams.0 as Float / teams.1 as Float) * 0.5,
-                            DEATH_THRESHOLD,
-                        ),
-                    };
-
-                    if dice_roll > death_threshold {
-                        s.status = Status::Dead(0);
-                        let (count, collector) = match s.team {
-                            Team::Left => {
-                                teams.0 -= 1;
-                                combat.ship_count.0 -= 1;
-                                (&mut space.probe_count, &mut space.probes_lost_combat)
-                            }
-                            Team::Right => {
-                                teams.1 -= 1;
-                                combat.ship_count.1 -= 1;
-                                (&mut space.drifter_count, &mut space.drifters_killed)
-                            }
-                        };
-                        combat.unit_size = combat.unit_size.min(*count);
-                        *count -= combat.unit_size;
-                        *collector += combat.unit_size;
-                    }
+                    combat.unit_size = combat.unit_size.min(*count);
+                    *count -= combat.unit_size;
+                    *collector += combat.unit_size;
                 }
             }
         }

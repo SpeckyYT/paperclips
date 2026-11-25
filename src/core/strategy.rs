@@ -241,7 +241,7 @@ impl Strategy {
     }
     #[inline]
     pub fn pick_winner(&mut self) {
-        self.strats.sort_by(|a, b| b.1.cmp(&a.1));
+        self.strats.sort_by_key(|a| std::cmp::Reverse(a.1));
     }
     #[inline]
     pub fn picked_strat(&mut self) -> (&'static Strat, u16) {

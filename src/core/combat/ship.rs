@@ -42,8 +42,8 @@ impl Ship {
         self.vx += (centroid.x - self.x) * CENTROID_ACCEL;
         self.vy += (centroid.y - self.y) * CENTROID_ACCEL;
         
-        for y in self.gy - 1..BATTLE_HEIGHT.min(self.gy + 2) {
-            for x in self.gx - 1..BATTLE_WIDTH.min(self.gx + 2) {
+        for x in self.gx - 1..BATTLE_WIDTH.min(self.gx + 2) {
+            for y in self.gy - 1..BATTLE_HEIGHT.min(self.gy + 2) {
                 let cell = &grid[x][y];
                 if cell.ships.len() < 2 { continue }
                 let mut teammates_considered: u8 = 0;
