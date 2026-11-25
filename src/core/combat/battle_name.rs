@@ -1,4 +1,5 @@
 use arrayvec::ArrayString;
+use serde::{Deserialize, Serialize};
 
 use crate::{Float, combat::{BattleID, Combat, MAX_BATTLENAME_LEN}, rng::PCRng};
 
@@ -6,7 +7,7 @@ pub const BATTLE_NAMES: &[&str] = &["Aboukir", "Abensberg", "Acre", "Alba de Tor
 
 pub type BattleNumbers = [BattleID; BATTLE_NAMES.len()];
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum BattleName {
     Id(BattleID),
     Name(ArrayString<MAX_BATTLENAME_LEN>),

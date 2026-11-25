@@ -46,7 +46,7 @@ impl Riskiness {
 
 pub type Symbol = ArrayString<4>;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Stock {
     // these two aren't used
     // pub id: usize,
@@ -64,7 +64,7 @@ impl Stock {
     }
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Investments {
     pub stocks: VecDeque<Stock>,
 

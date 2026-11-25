@@ -1,4 +1,5 @@
 use std::time::Instant;
+use serde::{Deserialize, Serialize};
 
 use crate::{Float, PaperClips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, util::powf};
 
@@ -23,11 +24,12 @@ pub const PROBE_DRIFT_BASE_RATE: Float = 0.000001;
 /// # probeRepBaseRate
 pub const PROBE_REP_BASE_RATE: Float = 0.00005;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Space {
     /// # spaceFlag
     pub space_flag: bool,
 
+    #[serde(skip)]
     pub hypno_drone_event: Option<Instant>,
 
     /// # boredomLevel

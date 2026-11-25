@@ -1,10 +1,11 @@
 use crate::{Float, combat::{BATTLE_HEIGHT, BATTLE_WIDTH, GRID_WIDTH, Grid, Pos}, rng::PCRng};
+use serde::{Deserialize, Serialize};
 
 /// # battleMAXSPEED
 pub const MAX_SPEED: Float = 2.0;
 pub const CENTROID_ACCEL: Float = 0.001;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Ship {
     /// # alive / framesDead
     pub status: Status,
@@ -97,13 +98,13 @@ impl Ship {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Team {
     Left = 0,
     Right = 1,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Status {
     Alive,
     Dead(u8),

@@ -1,6 +1,7 @@
 use crate::{PaperClips, project::{PROJECT_148, PROJECT_211, PROJECT_212, PROJECT_213, PROJECT_215, PROJECT_216}};
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug, Clone, Copy, Default)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct End {
     pub dismantle: Dismantle,
     pub timer1: u8,
@@ -11,7 +12,7 @@ pub struct End {
     pub timer6: u16,
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 pub enum Dismantle {
     #[default]
     None = 0,

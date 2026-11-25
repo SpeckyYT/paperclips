@@ -3,6 +3,7 @@ use std::{borrow::Cow, time::Instant};
 use crate::{Float, PaperClips, combat::THRENODY_START, computational::MEM_SIZE, space::PROBE_COST, strategy::strategies::*, util::powf};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
+use serde::{Deserialize, Serialize};
 
 pub const DRIFT_KING_MESSAGE_COST: Float = 1.0;
 
@@ -111,7 +112,7 @@ impl AsRef<Project> for Project {
     fn as_ref(&self) -> &Project { self }
 }
 
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ProjectStatus {
     /// Needs `.trigger()` to be true to get unlocked.
     #[default]

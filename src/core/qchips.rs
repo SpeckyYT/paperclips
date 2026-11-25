@@ -1,10 +1,11 @@
 use std::time::{Duration, Instant};
+use serde::{Deserialize, Serialize};
 
 use crate::{core::{Float, PaperClips}, util::ticks_to_secs_float};
 
 pub const QOPS_FADE_TIME: Duration = Duration::from_secs(10);
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct QChips {
     /// # qFlag
     pub q_flag: bool,
@@ -13,11 +14,16 @@ pub struct QChips {
     /// Doesn't exist in the original code, but it's part of the `qChips`.
     pub activated: u8,
     /// # qFade
+    #[serde(skip, default = "default_fade")]
     pub fade: Instant,
     /// # #qCompDisplay
     pub qops: Option<Float>,
     /// # qChipCost
     pub qchip_cost: Float,
+}
+
+fn default_fade() -> Instant {
+    Instant::now() - QOPS_FADE_TIME
 }
 
 impl Default for QChips {
