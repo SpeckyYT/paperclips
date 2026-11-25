@@ -323,10 +323,10 @@ impl Gui {
                         for stock in &pc.investments.stocks {
                             body.row(15.0, |mut row| {
                                 row.col(|ui| { ui.label(&*stock.symbol); });
-                                row.col(|ui| { ui.label(format!("{}", &stock.amount)); });
-                                row.col(|ui| { ui.label(format!("{:.0}", &stock.price)); });
-                                row.col(|ui| { ui.label(format!("{:.0}", &stock.total())); });
-                                row.col(|ui| { ui.label(format!("{:.0}", &stock.profit)); });
+                                row.col(|ui| { ui.label(format!("{}", stock.amount)); });
+                                row.col(|ui| { ui.label(format!("{:.0}", stock.price)); });
+                                row.col(|ui| { ui.label(format!("{:.0}", stock.total())); });
+                                row.col(|ui| { ui.label(format!("{:.0}", stock.profit)); });
                             });
                         }
                         body.rows(15.0, to_fill, |mut row| {
@@ -435,7 +435,7 @@ impl Gui {
                 if resp.clicked() {
                     pc.factory_reboot();
                 }
-                resp.on_hover_text(number_cruncher(pc.factory.factory_level.into(), Some(1)));
+                resp.on_hover_text(number_cruncher(pc.factory.factory_level, Some(1)));
             }
             ui.add_space(10.0);
             ui.label(format!(
@@ -509,7 +509,7 @@ impl Gui {
             if resp.clicked() {
                 pc.harvester_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.harvester_level.into(), None));
+            resp.on_hover_text(number_cruncher(pc.factory.harvester_level, None));
         }
 
         ui.add_space(10.0);
@@ -555,7 +555,7 @@ impl Gui {
             if resp.clicked() {
                 pc.wire_drone_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level.into(), None));
+            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level, None));
         }
 
         ui.add_space(10.0);

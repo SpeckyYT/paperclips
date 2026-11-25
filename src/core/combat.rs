@@ -114,12 +114,11 @@ impl PaperClips {
         self.check_for_battles();
     }
     pub fn check_for_battles(&mut self) {
-        if self.space.drifter_count > WAR_TRIGGER && self.space.probe_count > 0.0 && !self.combat.battles {
-            if self.rng.random_bool(0.5, true) {
+        if self.space.drifter_count > WAR_TRIGGER && self.space.probe_count > 0.0 && !self.combat.battles
+            && self.rng.random_bool(0.5, true) {
                 self.combat.battle_flag = true;
                 self.create_battle();
             }
-        }
     }
     pub fn create_battle(&mut self) {
         let combat = &mut self.combat;
@@ -134,11 +133,10 @@ impl PaperClips {
 
         // battleLEFTSHIPS
         combat.max_ships.0 = (ss / 1000000.0).ceil().min(200.0) as u8;
-        if combat.max_ships.0 >= 200 {
-            if rng.random_bool(0.5, false) {
+        if combat.max_ships.0 >= 200
+            && rng.random_bool(0.5, false) {
                 combat.max_ships.0 = (rng.random_float(true) * 175.0).ceil() as ShipCount;
             }
-        }
         // battleRIGHTSHIPS
         combat.max_ships.1 = (rr / 1000000.0).ceil().min(200.0) as u8;
 

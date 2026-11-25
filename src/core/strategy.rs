@@ -228,7 +228,7 @@ impl Strategy {
     }
     #[inline]
     pub fn reset_strats(&mut self) {
-        self.strats.sort_by(|a, b| a.0.index.cmp(&b.0.index));
+        self.strats.sort_by_key(|a| a.0.index);
         self.strats.iter_mut().for_each(|(_, cs)| *cs = 0);
     }
     #[inline]
