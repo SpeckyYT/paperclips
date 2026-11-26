@@ -1,6 +1,7 @@
 use std::array;
 
 use arrayvec::ArrayString;
+use serde::{Deserialize, Serialize};
 
 use crate::{Float, PaperClips, combat::{battle_name::{BATTLE_NAMES, BattleName, BattleNumbers, max_battlename_len}, ship::{Ship, Status, Team}}, project::{PROJECT_121, PROJECT_134}, rng::PCRng};
 
@@ -32,7 +33,7 @@ pub type Grid = [[Cell; GRID_HEIGHT]; GRID_WIDTH];
 pub type ShipCount = u8;
 pub type Honor = u64;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Combat {
     pub battle_flag: bool,
 
@@ -62,6 +63,7 @@ pub struct Combat {
     pub bonus_honor: Honor,
 
     pub battle_name: BattleName,
+    #[serde(with = "crate::core::serde_adapters::battle_numbers_serde")]
     pub battle_numbers: BattleNumbers,
     /// # threnodyTitle
     pub threnody_title: ArrayString<MAX_BATTLENAME_LEN>,

@@ -1,6 +1,7 @@
 #![allow(clippy::unnecessary_cast)]
 
 use std::time::Duration;
+use serde::{Deserialize, Serialize};
 
 use crate::{business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::End, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
@@ -24,8 +25,9 @@ pub mod combat;
 pub mod end;
 pub mod cheat;
 pub mod rng;
+pub(crate) mod serde_adapters;
 
-#[derive(Debug, Clone)] // TODO: , Serialize, Deserialize
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaperClips {
     pub ticks: u128,
 

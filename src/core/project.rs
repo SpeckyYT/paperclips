@@ -7,11 +7,13 @@ use serde::{Deserialize, Serialize};
 
 pub const DRIFT_KING_MESSAGE_COST: Float = 1.0;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Projects {
     pub flag: bool,
 
+    #[serde(skip)]
     pub buyable_projects: ArrayVec<(Instant, &'static Project), PROJECTS_COUNT>,
+    #[serde(with = "crate::core::serde_adapters::statuses_serde")]
     pub statuses: [ProjectStatus; PROJECTS_COUNT],
 
     pub bribe: Float,
@@ -42,6 +44,14 @@ impl Projects {
     #[inline]
     pub fn toth_flag(&self) -> bool {
         self.is_active(PROJECT_18)
+    }
+    pub fn restore_buyable_projects(&mut self) {
+        self.buyable_projects.clear();
+        for (index, status) in self.statuses.iter().enumerate() {
+            if *status == Buyable {
+                self.buyable_projects.push((Instant::now(), &PROJECTS[index]));
+            }
+        }
     }
 }
 

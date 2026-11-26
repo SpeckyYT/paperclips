@@ -1,13 +1,14 @@
 use std::time::Duration;
 
 use arrayvec::ArrayVec;
+use serde::{Deserialize, Serialize};
 
 use crate::{Float, PaperClips, Ticks, project::PROJECT_128, rng::PCRng, strategy::strategies::{RANDOM, STRAT_COUNT, Strat}, util::ticks_10ms};
 
 pub mod strategies;
 pub mod util;
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum TourneyDisplay {
     RunTournament,
     /// true => "payoff"
@@ -15,7 +16,7 @@ pub enum TourneyDisplay {
     Round,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct StrategyGrid {
     pub aa: u8,
     pub ab: u8,
@@ -25,6 +26,7 @@ pub struct StrategyGrid {
     pub v_move: Move,
     pub h_move_prev: Move,
     pub v_move_prev: Move,
+    #[serde(with = "crate::core::serde_adapters::choice_names_serde")]
     pub choice_names: (&'static str, &'static str),
 }
 
@@ -109,13 +111,13 @@ pub const CHOICE_NAMES: &[(&str, &str)] = &[
     ("attack", "decay"),
 ]; 
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum Move {
     A = 1,
     B = 2,
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum Position {
     H = 1,
     V = 2,
@@ -129,7 +131,7 @@ impl Position {
     }
 }
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub enum Side {
     AA = 1,
     AB = 2,
@@ -137,12 +139,13 @@ pub enum Side {
     BB = 4,
 }
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Strategy {
     pub engine_flag: bool,
 
     pub grid: StrategyGrid,
 
+    #[serde(with = "crate::core::serde_adapters::strats_serde")]
     pub strats: ArrayVec<(&'static Strat, u16), STRAT_COUNT>,
 
     pub yomi: Float,
@@ -152,6 +155,7 @@ pub struct Strategy {
     pub tourney_report_display: TourneyDisplay,
 
     /// # (hStrat, vStrat)
+    #[serde(with = "crate::core::serde_adapters::fight_serde")]
     pub fight: (&'static Strat, &'static Strat),
     // var stratCounter = 0;
     // var roundNum = 0;
@@ -163,6 +167,7 @@ pub struct Strategy {
     // var winnerPtr = 0;
     // var placeScore = 0;
     // var showScore = 0;
+    #[serde(with = "crate::core::serde_adapters::pick_serde")]
     pub pick: &'static Strat,
 
     pub auto_tourney_flag: bool,
