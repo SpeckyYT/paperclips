@@ -1,0 +1,63 @@
+use eframe::egui::{ComboBox, DragValue, Ui};
+use paperclips::rng::RngKind;
+use strum::IntoEnumIterator;
+
+use crate::{gui::Gui, save::SAVE_SLOT_COUNT};
+
+impl Gui {
+    pub fn draw_rng_selector_group(&mut self, ui: &mut Ui) {
+        ui.group(|ui| {
+            let pc = &mut self.paperclips;
+
+            let label: &str = pc.rng.rng_kind.into();
+            ComboBox::from_id_salt("rng_selector")
+                .selected_text(label)
+                .show_ui(ui, |ui| {
+                    for iter_rng_kind in RngKind::iter() {
+                        ui.selectable_value(
+                            &mut pc.rng.rng_kind,
+                            iter_rng_kind,
+                            {
+                                let text: &'static str = iter_rng_kind.into();
+                                text
+                            },
+                        );
+                    }
+                });
+                match &mut pc.rng.rng_kind {
+                    RngKind::SM64Rng(seed) => {
+                        ui.add(DragValue::new(seed).range(0..=u16::MAX));
+                    }
+                    _ => {}
+                }
+        });
+    }
+
+    pub fn draw_save_and_load_group(&mut self, ui: &mut Ui) {
+        ui.group(|ui| {
+            ui.horizontal(|ui| {
+                ComboBox::from_id_salt("save_slot")
+                    .selected_text(format!("Slot {}", self.save_slot))
+                    .show_ui(ui, |ui| {
+                        for slot in 1..=SAVE_SLOT_COUNT {
+                            ui.selectable_value(
+                                &mut self.save_slot,
+                                slot,
+                                format!("Slot {slot}"),
+                            );
+                        }
+                    });
+
+                if ui.button("Save").clicked() {
+                    self.save_selected_game();
+                }
+                if ui.button("Load").clicked() {
+                    self.load_selected_game();
+                }
+            });
+            if let Some(status) = &self.save_status {
+                ui.label(status);
+            }
+        });
+    }
+}

@@ -1,3 +1,9 @@
+use crate::Float;
+
+use RngKind::*;
+use serde::{Deserialize, Serialize};
+use strum::{EnumIter, IntoStaticStr};
+
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct PCRng {
     pub rng_kind: RngKind,
@@ -5,7 +11,7 @@ pub struct PCRng {
 
 const PREV_BELOW_ONE: Float = Float::from_bits((1.0 as Float).to_bits() - 1);
 
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize, IntoStaticStr, EnumIter)]
 pub enum RngKind {
     #[default]
     ThreadRng,
@@ -13,10 +19,14 @@ pub enum RngKind {
     Best,
     Worst,
 }
-use RngKind::*;
-use serde::{Deserialize, Serialize};
 
-use crate::Float;
+impl PartialEq for RngKind {
+    fn eq(&self, other: &Self) -> bool {
+        let left: &'static str = self.into();
+        let right: &'static str = other.into();
+        left == right
+    }
+}
 
 impl PCRng {
     #[inline]

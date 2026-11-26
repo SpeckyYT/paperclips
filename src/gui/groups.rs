@@ -5,10 +5,11 @@ use egui_extras::{Column, TableBuilder};
 use paperclips::{Float, console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
-use crate::{gui::Gui, save::SAVE_SLOT_COUNT};
+use crate::gui::Gui;
 
 pub mod strategy;
 pub mod combat;
+pub mod cheat;
 
 impl Gui {
     pub fn draw_make_paperclip(&mut self, ui: &mut Ui) {
@@ -640,6 +641,7 @@ impl Gui {
 
     pub fn draw_cheat_group(&mut self, ui: &mut Ui) {
         self.draw_save_and_load_group(ui);
+        self.draw_rng_selector_group(ui);
 
         let pc = &mut self.paperclips;
 
@@ -689,33 +691,5 @@ impl Gui {
         if ui.button("Reset").clicked() {
             self.paperclips.reset();
         }
-    }
-
-    pub fn draw_save_and_load_group(&mut self, ui: &mut Ui) {
-        ui.group(|ui| {
-            ui.horizontal(|ui| {
-                ComboBox::from_id_salt("save_slot")
-                    .selected_text(format!("Slot {}", self.save_slot))
-                    .show_ui(ui, |ui| {
-                        for slot in 1..=SAVE_SLOT_COUNT {
-                            ui.selectable_value(
-                                &mut self.save_slot,
-                                slot,
-                                format!("Slot {slot}"),
-                            );
-                        }
-                    });
-
-                if ui.button("Save").clicked() {
-                    self.save_selected_game();
-                }
-                if ui.button("Load").clicked() {
-                    self.load_selected_game();
-                }
-            });
-            if let Some(status) = &self.save_status {
-                ui.label(status);
-            }
-        });
     }
 }
