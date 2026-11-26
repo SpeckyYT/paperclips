@@ -5,8 +5,8 @@ edition = "2024"
 
 [dependencies]
 arrayvec = { version = "0.7.6", features = ["serde"] }
-eframe = "0.34.3"
-egui_extras = "0.34.3"
+eframe = "0.37.0"
+egui_extras = "0.37.0"
 kittyaudio = "0.2.0"
 rand = "0.10.1"
 serde = { version = "1.0.228", features = ["derive"] }

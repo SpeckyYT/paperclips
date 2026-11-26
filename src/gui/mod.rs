@@ -50,7 +50,7 @@ impl App for Gui {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         self.update_paperclips(ui);
 
-        Panel::top("console").show_inside(ui, |ui| {
+        Panel::top("console").show(ui, |ui| {
             // #consoleDiv
             self.draw_top_console(ui);
             // #topDiv / #prestigeDiv
@@ -58,7 +58,7 @@ impl App for Gui {
         });
 
         // #topDiv
-        CentralPanel::default().show_inside(ui, |ui| {
+        CentralPanel::default().show(ui, |ui| {
             let resp = ui.heading(format!("Paperclips: {}", self.paperclips.business.clips.round()))
                 .on_hover_text(number_cruncher(self.paperclips.business.clips, Some(1)));
 
