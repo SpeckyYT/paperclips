@@ -75,3 +75,35 @@ fn save_slot_path(slot: u8) -> Result<PathBuf, String> {
         .map(|path| path.join("saves").join(format!("slot-{slot}.json")))
         .map_err(|error| format!("Could not locate current directory: {error}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use paperclips::*;
+    use paperclips::{project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat}};
+
+    #[test]
+    fn game_state_round_trips_and_restores_buyable_projects() {
+        const TICKS: u128 = 1234;
+        const CLIPS: Float = 5678.0;
+        const STRATEGY: Strat = A100;
+
+        let mut game = PaperClips::default();
+        game.ticks = TICKS;
+        game.business.clips = CLIPS;
+        game.strategy.pick = &STRATEGY;
+        game.projects.statuses[PROJECT_2.index] = ProjectStatus::Buyable;
+
+        let serialized = serde_json::to_string(&game).expect("game state should serialize");
+        let mut restored: PaperClips = serde_json::from_str(&serialized).expect("game state should deserialize");
+        restored.projects.restore_buyable_projects();
+
+        assert_eq!(restored.ticks, TICKS);
+        assert_eq!(restored.business.clips, CLIPS);
+        assert_eq!(restored.strategy.pick.index, STRATEGY.index);
+        assert_eq!(restored.projects.buyable_projects.len(), 1);
+        assert_eq!(
+            restored.projects.buyable_projects[0].1.index,
+            PROJECT_2.index
+        );
+    }
+}
