@@ -16,6 +16,8 @@ pub mod secrets;
 
 pub struct Gui {
     pub paperclips: PaperClips,
+    pub save_slot: u8,
+    pub save_status: Option<String>,
 
     audio_mixer: Mixer,
 
@@ -38,6 +40,8 @@ impl Default for Gui {
             last_main_update: Instant::now(),
             last_combat_update: Instant::now(),
             strategy_grid_hovered: false,
+            save_slot: 1,
+            save_status: None,
         }
     }
 }

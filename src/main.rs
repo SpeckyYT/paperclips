@@ -6,6 +6,7 @@ use crate::{gui::Gui, setup::init_setup};
 
 pub mod gui;
 pub mod setup;
+pub mod save;
 
 fn main() {
     init_setup();
