@@ -33,10 +33,10 @@ impl PaperClips {
     // pub fn cheat_hypno(&mut self) {}
     
     pub fn cheat_prestige_u(&mut self) {
-        self.business.prestige_u += 1.0;
+        self.business.prestige_u += 1;
     }
     pub fn cheat_prestige_s(&mut self) {
-        self.computational.prestige_s += 1.0;
+        self.computational.prestige_s += 1;
     }
     // // `setB`? what?
     // pub fn set_b(&mut self) {}

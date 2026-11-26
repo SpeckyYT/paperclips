@@ -1136,7 +1136,7 @@ projects! {
         cost: ("(300,000 ops)", |pc| req_operations(300000.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 300000.0;
-            pc.business.prestige_u += 1.0;
+            pc.business.prestige_u += 1;
             pc.console.push("Entering New Universe.");
             pc.reset();
         },
@@ -1148,7 +1148,7 @@ projects! {
         cost: ("(300,000 creat)", |pc| req_creativity(300000.0)(pc)),
         effect: |pc| {
             pc.computational.creativity -= 300000.0;
-            pc.computational.prestige_s += 1.0;
+            pc.computational.prestige_s += 1;
             pc.console.push("Entering Simulated Universe.");
             pc.reset();
         },

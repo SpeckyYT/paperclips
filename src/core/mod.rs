@@ -322,7 +322,7 @@ impl PaperClips {
     }
 
     pub fn reset_prestige(&mut self) {
-        self.business.prestige_u = 0.0;
-        self.computational.prestige_s = 0.0;
+        self.business.prestige_u = 0;
+        self.computational.prestige_s = 0;
     }
 }

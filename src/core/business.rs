@@ -27,7 +27,7 @@ pub struct Business {
     /// # demandBoost
     pub demand_boost: Float,
     /// # prestigeU
-    pub prestige_u: Float,
+    pub prestige_u: u32,
     
     /// # revPerSecFlag
     pub rev_per_sec_flag: bool,
@@ -90,7 +90,7 @@ impl Default for Business {
             marketing_lvl: 1,
             marketing_effectiveness: 1.0,
             demand_boost: 1.0,
-            prestige_u: 0.0,
+            prestige_u: 0,
 
             rev_per_sec_flag: false,
             avg_sales: 0.0,
@@ -175,7 +175,7 @@ impl Business {
     pub fn update_demand(&mut self) {
         let marketing = (1.1 as Float).powf((self.marketing_lvl - 1) as Float);
         self.demand = 0.8 / self.margin * marketing * self.marketing_effectiveness * self.demand_boost;
-        self.demand += self.demand / 10.0 * self.prestige_u;
+        self.demand += self.demand / 10.0 * self.prestige_u as Float;
     }
     pub fn make_clipper(&mut self) {
         if self.funds >= self.clipper_cost {

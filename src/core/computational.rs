@@ -44,7 +44,7 @@ pub struct Computational {
     /// # creativityOn
     pub creativity_flag: bool,
     /// # prestigeS
-    pub prestige_s: Float,
+    pub prestige_s: u32,
 }
 
 impl Default for Computational {
@@ -66,7 +66,7 @@ impl Default for Computational {
             creativity_counter: 0,
             creativity_speed: 1.0,
             creativity_flag: false,
-            prestige_s: 0.0,
+            prestige_s: 0,
         }
     }
 }
@@ -106,7 +106,7 @@ impl Computational {
     pub fn calculate_creativity(&mut self) {
         self.creativity_counter += 1;
 
-        let s = self.prestige_s / 10.0;
+        let s = self.prestige_s as Float / 10.0;
         let ss = self.creativity_speed * (s + 1.0);
 
         let creativity_check = CREATIVITY_THRESHOLD / ss;

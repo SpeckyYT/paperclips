@@ -631,9 +631,9 @@ impl Gui {
 
     pub fn draw_prestige(&mut self, ui: &mut Ui) {
         let pc = &self.paperclips;
-        let prestige_u = pc.business.prestige_u + 1.0;
-        let prestige_s = pc.computational.prestige_s + 1.0;
-        if prestige_u > 1.0 || prestige_s > 1.0 {
+        let prestige_u = pc.business.prestige_u + 1;
+        let prestige_s = pc.computational.prestige_s + 1;
+        if prestige_u > 1 || prestige_s > 1 {
             ui.label(format!("Universe: {prestige_u} / Sim level: {prestige_s}"));
         }
     }
