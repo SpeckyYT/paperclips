@@ -16,8 +16,8 @@ fn main() {
         NativeOptions {
             ..Default::default()
         },
-        Box::new(|_cc| {
-            let gui = Gui::default();
+        Box::new(|cc| {
+            let gui = Gui::from_creation_context(cc);
             Ok(Box::new(gui))
         })
     ).unwrap();

@@ -1,60 +1,106 @@
-use std::{fs, path::PathBuf};
+use std::{
+    fs,
+    path::{Path, PathBuf},
+};
 
+use eframe::{CreationContext, Storage};
 use serde::{Deserialize, Serialize};
 
 use crate::gui::Gui;
 
-pub const SAVE_FORMAT_VERSION: u32 = 1;
-pub const SAVE_SLOT_COUNT: u8 = 5;
+const CURRENT_GAME_KEY: &str = "paperclips.current_game";
+const SAVE_SLOTS_KEY: &str = "paperclips.save_slots";
+pub(crate) const AUTOSAVE_INTERVAL: std::time::Duration =
+    std::time::Duration::from_secs(5);
 
-#[derive(Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize)]
 pub struct SaveFile {
     version: u32,
     game: paperclips::PaperClips,
 }
 
-impl Gui {
-    pub fn save_selected_game(&mut self) {
-        let result = (|| {
-            let path = save_slot_path(self.save_slot)?;
-            let file = SaveFile {
-                version: SAVE_FORMAT_VERSION,
-                game: self.paperclips.clone(),
-            };
-            let contents = serde_json::to_vec_pretty(&file)
-                .map_err(|error| format!("Could not serialize save: {error}"))?;
-            let save_dir = path
-                .parent()
-                .ok_or_else(|| "Save path has no parent directory.".to_string())?;
-            fs::create_dir_all(save_dir)
-                .map_err(|error| format!("Could not create save directory: {error}"))?;
-            fs::write(&path, contents)
-                .map_err(|error| format!("Could not write {}: {error}", path.display()))?;
-            Ok::<_, String>(())
-        })();
+impl SaveFile {
+    fn new(game: paperclips::PaperClips) -> Self {
+        Self { version: 1, game }
+    }
 
-        self.save_status = Some(match result {
-            Ok(()) => format!("Saved to slot {}.", self.save_slot),
-            Err(error) => format!("Save failed: {error}"),
-        });
+    fn into_game(mut self) -> Result<paperclips::PaperClips, String> {
+        if self.version != 1 {
+            return Err(format!(
+                "Unsupported save version {} (expected 1).",
+                self.version
+            ));
+        }
+        self.game.projects.restore_buyable_projects();
+        Ok(self.game)
+    }
+}
+
+impl Gui {
+    pub fn from_creation_context(cc: &CreationContext<'_>) -> Self {
+        let mut gui = Self::default();
+        if let Some(storage) = cc.storage {
+            gui.restore_persistence(storage);
+        }
+        gui
+    }
+
+    fn restore_persistence(&mut self, storage: &dyn Storage) {
+        if let Some(contents) = storage.get_string(CURRENT_GAME_KEY) {
+            match serde_json::from_str::<SaveFile>(&contents) {
+                Ok(save) => match save.into_game() {
+                    Ok(game) => self.paperclips = game,
+                    Err(error) => eprintln!("Could not restore autosaved game: {error}"),
+                },
+                Err(error) => eprintln!("Could not parse autosaved game: {error}"),
+            }
+        }
+
+        if let Some(contents) = storage.get_string(SAVE_SLOTS_KEY) {
+            match serde_json::from_str::<Vec<Option<SaveFile>>>(&contents) {
+                Ok(slots) => self.save_slots = slots,
+                Err(error) => eprintln!("Could not restore save slots: {error}"),
+            }
+        }
+    }
+
+    pub(crate) fn persist(&self, storage: &mut dyn Storage) {
+        match serde_json::to_string(&SaveFile::new(self.paperclips.clone())) {
+            Ok(contents) => storage.set_string(CURRENT_GAME_KEY, contents),
+            Err(error) => eprintln!("Could not serialize autosaved game: {error}"),
+        }
+        match serde_json::to_string(&self.save_slots) {
+            Ok(contents) => storage.set_string(SAVE_SLOTS_KEY, contents),
+            Err(error) => eprintln!("Could not serialize save slots: {error}"),
+        }
+    }
+
+    pub fn save_selected_game(&mut self) {
+        if let Err(error) = ensure_save_slot_exists(&mut self.save_slots, self.save_slot) {
+            self.save_status = Some(format!("Save failed: {error}"));
+            return;
+        }
+        self.save_slots[self.save_slot - 1] = Some(SaveFile::new(self.paperclips.clone()));
+        self.save_status = Some(format!("Saved to slot {}.", self.save_slot));
+    }
+
+    pub fn ensure_selected_save_slot(&mut self) {
+        if let Err(error) = ensure_save_slot_exists(&mut self.save_slots, self.save_slot) {
+            self.save_status = Some(error);
+            self.save_slot = self.save_slots.len().saturating_add(1);
+        }
     }
 
     pub fn load_selected_game(&mut self) {
-        let result = (|| {
-            let path = save_slot_path(self.save_slot)?;
-            let contents = fs::read(&path)
-                .map_err(|error| format!("Could not read {}: {error}", path.display()))?;
-            let mut file: SaveFile = serde_json::from_slice(&contents)
-                .map_err(|error| format!("Could not parse save: {error}"))?;
-            if file.version != SAVE_FORMAT_VERSION {
-                return Err(format!(
-                    "Unsupported save version {} (expected {}).",
-                    file.version, SAVE_FORMAT_VERSION
-                ));
-            }
-            file.game.projects.restore_buyable_projects();
-            Ok::<_, String>(file.game)
-        })();
+        let result = self
+            .save_slots
+            .get(self.save_slot.saturating_sub(1))
+            .ok_or_else(|| format!("Invalid save slot: {}", self.save_slot))
+            .and_then(|slot| {
+                slot.clone()
+                    .ok_or_else(|| format!("Slot {} is empty.", self.save_slot))?
+                    .into_game()
+            });
 
         self.save_status = Some(match result {
             Ok(game) => {
@@ -66,20 +112,26 @@ impl Gui {
     }
 }
 
-fn save_slot_path(slot: u8) -> Result<PathBuf, String> {
-    if !(1..=SAVE_SLOT_COUNT).contains(&slot) {
-        return Err(format!("Invalid save slot: {slot}"));
+fn ensure_save_slot_exists(
+    slots: &mut Vec<Option<SaveFile>>,
+    selected_slot: usize,
+) -> Result<(), String> {
+    if selected_slot == 0 || selected_slot > slots.len().saturating_add(1) {
+        return Err(format!("Invalid save slot: {selected_slot}"));
     }
-
-    std::env::current_dir()
-        .map(|path| path.join("saves").join(format!("slot-{slot}.json")))
-        .map_err(|error| format!("Could not locate current directory: {error}"))
+    if selected_slot > slots.len() {
+        slots.push(None);
+    }
+    Ok(())
 }
 
 #[cfg(test)]
 mod tests {
-    use paperclips::*;
-    use paperclips::{project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat}};
+    use paperclips::{
+        Float, PaperClips, project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat},
+    };
+
+use crate::save::SaveFile;
 
     #[test]
     fn game_state_round_trips_and_restores_buyable_projects() {
@@ -93,9 +145,11 @@ mod tests {
         game.strategy.pick = &STRATEGY;
         game.projects.statuses[PROJECT_2.index] = ProjectStatus::Buyable;
 
-        let serialized = serde_json::to_string(&game).expect("game state should serialize");
-        let mut restored: PaperClips = serde_json::from_str(&serialized).expect("game state should deserialize");
-        restored.projects.restore_buyable_projects();
+        let serialized = serde_json::to_string(&SaveFile::new(game)).expect("game state should serialize");
+        let restored = serde_json::from_str::<SaveFile>(&serialized)
+            .expect("game state should deserialize")
+            .into_game()
+            .expect("save version should be supported");
 
         assert_eq!(restored.ticks, TICKS);
         assert_eq!(restored.business.clips, CLIPS);

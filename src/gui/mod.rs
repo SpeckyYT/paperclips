@@ -1,13 +1,13 @@
 use std::time::{Duration, Instant};
 
 use eframe::{
-    App, Frame, egui::{CentralPanel, Panel, ScrollArea, Ui}
+    App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use kittyaudio::Mixer;
-use paperclips::{PaperClips, util::number_cruncher};
+use paperclips::{PaperClips, strategy::Move, util::number_cruncher};
 
-const TEN_MS: Duration = Duration::from_millis(10);
-const FRAME_60FPS: Duration = Duration::from_millis(16);
+pub const TEN_MS: Duration = Duration::from_millis(10);
+pub const FRAME_60FPS: Duration = Duration::from_millis(16);
 
 pub mod groups;
 pub mod blink;
@@ -16,8 +16,9 @@ pub mod secrets;
 
 pub struct Gui {
     pub paperclips: PaperClips,
-    pub save_slot: u8,
+    pub save_slot: usize,
     pub save_status: Option<String>,
+    pub(crate) save_slots: Vec<Option<crate::save::SaveFile>>,
 
     audio_mixer: Mixer,
 
@@ -42,11 +43,20 @@ impl Default for Gui {
             strategy_grid_hovered: false,
             save_slot: 1,
             save_status: None,
+            save_slots: Vec::new(),
         }
     }
 }
 
 impl App for Gui {
+    fn save(&mut self, storage: &mut dyn Storage) {
+        self.persist(storage);
+    }
+
+    fn auto_save_interval(&self) -> Duration {
+        crate::save::AUTOSAVE_INTERVAL
+    }
+
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         self.update_paperclips(ui);
 
