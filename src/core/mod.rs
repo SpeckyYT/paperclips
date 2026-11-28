@@ -27,6 +27,8 @@ pub mod cheat;
 pub mod rng;
 pub(crate) mod serde_adapters;
 
+const WIRE_BUYER_CLIP_RATE_MULTIPLIER: f64 = 0.015; // 1 second / 100 ticks + 5% (the 5% isn't really required) 
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaperClips {
     pub ticks: u128,
@@ -121,21 +123,25 @@ impl PaperClips {
         }
 
         // WireBuyer
-        if self.human_flag && self.wire.buyer_flag && self.wire.buyer_status && self.wire.count <= 1.0 {
+        let wire_buyer_enabled = self.human_flag && self.wire.buyer_flag && self.wire.buyer_status;
+        let running_out_of_clips = self.wire.count <= 1.0 || self.wire.count - self.business.clip_rate * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
+        if wire_buyer_enabled && running_out_of_clips {
             self.buy_wire();
         }
 
         // First, Explore
         self.space.explore_universe();
         // Then, Drones
-        if !self.human_flag && !self.space.space_flag {
+        // if !self.human_flag && !self.space.space_flag {
             // update_drone_buttons(); // This is managed by the GUI
-        }
+        // }
 
-        self.update_power();
-        self.update_swarm();
-        self.acquire_matter();
-        self.process_matter();
+        if !self.human_flag {
+            self.update_power();
+            self.update_swarm();
+            self.acquire_matter();
+            self.process_matter();
+        }
 
         // Then Factories    
         let fbst = if self.factory.factory_boost > 1.0 {

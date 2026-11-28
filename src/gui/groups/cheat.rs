@@ -24,12 +24,12 @@ impl Gui {
                         );
                     }
                 });
-                match &mut pc.rng.rng_kind {
-                    RngKind::SM64Rng(seed) => {
-                        ui.add(DragValue::new(seed).range(0..=u16::MAX));
-                    }
-                    _ => {}
+            match &mut pc.rng.rng_kind {
+                RngKind::SM64Rng(seed) => {
+                    ui.add(DragValue::new(seed).range(0..=u16::MAX));
                 }
+                _ => {}
+            }
         });
     }
 
