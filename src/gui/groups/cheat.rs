@@ -36,9 +36,9 @@ impl Gui {
     pub fn draw_save_and_load_group(&mut self, ui: &mut Ui) {
         ui.group(|ui| {
             ui.horizontal(|ui| {
-                let new_slot = self.save_slots.len().saturating_add(1);
+                let new_slot = self.save.slots.len().saturating_add(1);
                 ComboBox::from_id_salt("save_slot")
-                    .selected_text(format!("Slot {}", self.save_slot))
+                    .selected_text(format!("Slot {}", self.save.selected_slot))
                     .show_ui(ui, |ui| {
                         for slot in 1..=new_slot {
                             let text = if slot == new_slot {
@@ -46,7 +46,7 @@ impl Gui {
                             } else {
                                 format!("Slot {slot}")
                             };
-                            ui.selectable_value(&mut self.save_slot, slot, text);
+                            ui.selectable_value(&mut self.save.selected_slot, slot, text);
                         }
                     });
                 self.ensure_selected_save_slot();
@@ -58,7 +58,7 @@ impl Gui {
                     self.load_selected_game();
                 }
             });
-            if let Some(status) = &self.save_status {
+            if let Some(status) = &self.save.status {
                 ui.label(status);
             }
         });

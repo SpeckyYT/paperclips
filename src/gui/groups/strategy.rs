@@ -8,25 +8,32 @@ use crate::gui::Gui;
 
 const MOVE_FLASH_DURATION: Duration = Duration::from_millis(50);
 
+#[derive(Default)]
+pub struct StrategyUiState {
+    pub grid_hovered: bool,
+    pub round_seen: Option<(u8, u8)>,
+    pub flash: Option<(Move, Move, Instant)>,
+}
+
 impl Gui {
     pub fn draw_payoff_grid(&mut self, ui: &mut Ui) {
         let strategy = &self.paperclips.strategy;
         let round = (strategy.current_round, strategy.round_counter);
         let grid = strategy.grid;
         if strategy.tourney_in_prog && strategy.round_counter > 0 {
-            if self.strategy_round_seen != Some(round) {
-                self.strategy_flash = Some((grid.h_move, grid.v_move, Instant::now()));
-                self.strategy_round_seen = Some(round);
+            if self.strategy_ui.round_seen != Some(round) {
+                self.strategy_ui.flash = Some((grid.h_move, grid.v_move, Instant::now()));
+                self.strategy_ui.round_seen = Some(round);
             }
         } else {
-            self.strategy_round_seen = None;
+            self.strategy_ui.round_seen = None;
         }
 
-        let flash_moves = self.strategy_flash.and_then(|(h_move, v_move, started)| {
+        let flash_moves = self.strategy_ui.flash.and_then(|(h_move, v_move, started)| {
             (started.elapsed() < MOVE_FLASH_DURATION).then_some((h_move, v_move))
         });
         if flash_moves.is_none() {
-            self.strategy_flash = None;
+            self.strategy_ui.flash = None;
         }
 
         // this is a shit way to detect it

@@ -14,6 +14,22 @@ pub struct SaveFile {
     game: paperclips::PaperClips,
 }
 
+#[derive(Default)]
+pub struct SaveState {
+    pub selected_slot: usize,
+    pub status: Option<String>,
+    pub(crate) slots: Vec<Option<SaveFile>>,
+}
+
+impl SaveState {
+    pub fn new() -> Self {
+        Self {
+            selected_slot: 1,
+            ..Self::default()
+        }
+    }
+}
+
 impl SaveFile {
     fn new(game: paperclips::PaperClips) -> Self {
         Self { version: 1, game }
@@ -53,7 +69,7 @@ impl Gui {
 
         if let Some(contents) = storage.get_string(SAVE_SLOTS_KEY) {
             match serde_json::from_str::<Vec<Option<SaveFile>>>(&contents) {
-                Ok(slots) => self.save_slots = slots,
+                Ok(slots) => self.save.slots = slots,
                 Err(error) => eprintln!("Could not restore save slots: {error}"),
             }
         }
@@ -64,43 +80,47 @@ impl Gui {
             Ok(contents) => storage.set_string(CURRENT_GAME_KEY, contents),
             Err(error) => eprintln!("Could not serialize autosaved game: {error}"),
         }
-        match serde_json::to_string(&self.save_slots) {
+        match serde_json::to_string(&self.save.slots) {
             Ok(contents) => storage.set_string(SAVE_SLOTS_KEY, contents),
             Err(error) => eprintln!("Could not serialize save slots: {error}"),
         }
     }
 
     pub fn save_selected_game(&mut self) {
-        if let Err(error) = ensure_save_slot_exists(&mut self.save_slots, self.save_slot) {
-            self.save_status = Some(format!("Save failed: {error}"));
+        if let Err(error) = ensure_save_slot_exists(&mut self.save.slots, self.save.selected_slot) {
+            self.save.status = Some(format!("Save failed: {error}"));
             return;
         }
-        self.save_slots[self.save_slot - 1] = Some(SaveFile::new(self.paperclips.clone()));
-        self.save_status = Some(format!("Saved to slot {}.", self.save_slot));
+        self.save.slots[self.save.selected_slot - 1] =
+            Some(SaveFile::new(self.paperclips.clone()));
+        self.save.status = Some(format!("Saved to slot {}.", self.save.selected_slot));
     }
 
     pub fn ensure_selected_save_slot(&mut self) {
-        if let Err(error) = ensure_save_slot_exists(&mut self.save_slots, self.save_slot) {
-            self.save_status = Some(error);
-            self.save_slot = self.save_slots.len().saturating_add(1);
+        if let Err(error) =
+            ensure_save_slot_exists(&mut self.save.slots, self.save.selected_slot)
+        {
+            self.save.status = Some(error);
+            self.save.selected_slot = self.save.slots.len().saturating_add(1);
         }
     }
 
     pub fn load_selected_game(&mut self) {
         let result = self
-            .save_slots
-            .get(self.save_slot.saturating_sub(1))
-            .ok_or_else(|| format!("Invalid save slot: {}", self.save_slot))
+            .save
+            .slots
+            .get(self.save.selected_slot.saturating_sub(1))
+            .ok_or_else(|| format!("Invalid save slot: {}", self.save.selected_slot))
             .and_then(|slot| {
                 slot.clone()
-                    .ok_or_else(|| format!("Slot {} is empty.", self.save_slot))?
+                    .ok_or_else(|| format!("Slot {} is empty.", self.save.selected_slot))?
                     .into_game()
             });
 
-        self.save_status = Some(match result {
+        self.save.status = Some(match result {
             Ok(game) => {
                 self.paperclips = game;
-                format!("Loaded slot {}.", self.save_slot)
+                format!("Loaded slot {}.", self.save.selected_slot)
             }
             Err(error) => format!("Load failed: {error}"),
         });

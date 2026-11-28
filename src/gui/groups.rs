@@ -383,13 +383,13 @@ impl Gui {
                 let mut frame = Frame::NONE.begin(ui);
                 let f_ui = &mut frame.content_ui;
 
-                if self.paperclips.strategy.results_flag && !self.strategy_grid_hovered {
+                if self.paperclips.strategy.results_flag && !self.strategy_ui.grid_hovered {
                     self.draw_strats_results(f_ui);
                 } else {
                     self.draw_payoff_grid(f_ui);
                 }
                 let resp = frame.end(ui);
-                self.strategy_grid_hovered = resp.hovered();
+                self.strategy_ui.grid_hovered = resp.hovered();
             });
 
             let pc = &mut self.paperclips;

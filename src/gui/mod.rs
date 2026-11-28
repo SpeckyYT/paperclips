@@ -4,7 +4,9 @@ use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use kittyaudio::Mixer;
-use paperclips::{PaperClips, strategy::Move, util::number_cruncher};
+use paperclips::{PaperClips, util::number_cruncher};
+
+use crate::{gui::groups::strategy::StrategyUiState, save::SaveState};
 
 pub const TEN_MS: Duration = Duration::from_millis(10);
 pub const FRAME_60FPS: Duration = Duration::from_millis(16);
@@ -16,39 +18,32 @@ pub mod secrets;
 
 pub struct Gui {
     pub paperclips: PaperClips,
-    pub save_slot: usize,
-    pub save_status: Option<String>,
-    pub(crate) save_slots: Vec<Option<crate::save::SaveFile>>,
+    pub save: SaveState,
 
     audio_mixer: Mixer,
+    
+    strategy_ui: StrategyUiState,
 
     last_main_update: Instant,
     last_combat_update: Instant,
-
-    strategy_grid_hovered: bool,
-    strategy_round_seen: Option<(u8, u8)>,
-    strategy_flash: Option<(Move, Move, Instant)>,
 }
 
 impl Default for Gui {
     fn default() -> Self {
         Self {
             paperclips: PaperClips::default(),
-
+            save: SaveState::new(),
+            
             audio_mixer: {
                 let mixer = Mixer::new();
                 mixer.init();
                 mixer
             },
+            
+            strategy_ui: StrategyUiState::default(),
 
             last_main_update: Instant::now(),
             last_combat_update: Instant::now(),
-            strategy_grid_hovered: false,
-            strategy_round_seen: None,
-            strategy_flash: None,
-            save_slot: 1,
-            save_status: None,
-            save_slots: Vec::new(),
         }
     }
 }
