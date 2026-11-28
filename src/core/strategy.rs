@@ -111,13 +111,13 @@ pub const CHOICE_NAMES: &[(&str, &str)] = &[
     ("attack", "decay"),
 ]; 
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Move {
     A = 1,
     B = 2,
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Position {
     H = 1,
     V = 2,
@@ -131,7 +131,7 @@ impl Position {
     }
 }
 
-#[derive(Debug, Clone, Copy, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Side {
     AA = 1,
     AB = 2,
@@ -212,7 +212,7 @@ impl Default for Strategy {
             pick: &RANDOM,
             yomi_boost: 1.0,
             auto_tourney_flag: false,
-            auto_tourney_status: false,
+            auto_tourney_status: true,
             round_timer: Ticks::MAX,
             clear_grid: false,
             results_timer: 0,
@@ -307,6 +307,7 @@ impl Strategy {
 impl PaperClips {
     pub fn new_tourney(&mut self) {
         self.strategy.results_flag = false;
+        self.strategy.results_timer = 0;
 
         self.strategy.tourney_in_prog = true;
         self.strategy.current_round = 0;

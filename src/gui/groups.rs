@@ -401,6 +401,17 @@ impl Gui {
                     pc.new_tourney();
                 }
             });
+            if pc.strategy.auto_tourney_flag {
+                ui.horizontal(|ui| {
+                    if ui.button("AutoTourney").clicked() {
+                        pc.strategy.auto_tourney_status ^= true;
+                    }
+                    ui.label(match pc.strategy.auto_tourney_status {
+                        true => "ON",
+                        false => "OFF",
+                    });
+                });
+            }
             ui.label(format!("Cost: {:.0} ops", pc.strategy.tourney_cost));
         });
     }

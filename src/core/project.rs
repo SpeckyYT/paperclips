@@ -1204,7 +1204,7 @@ projects! {
     }
     PROJECT_217 {
         title: "Quantum Temporal Reversion",
-        description: "turn to the beginni",
+        description: "Return to the beginning",
         trigger: |pc| pc.computational.operations <= -10000.0,
         cost: ("(-10,000 ops)", |pc| pc.computational.operations <= -10000.0),
         effect: effect_noop,

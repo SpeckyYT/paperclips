@@ -24,7 +24,10 @@ pub struct Gui {
 
     last_main_update: Instant,
     last_combat_update: Instant,
+
     strategy_grid_hovered: bool,
+    strategy_round_seen: Option<(u8, u8)>,
+    strategy_flash: Option<(Move, Move, Instant)>,
 }
 
 impl Default for Gui {
@@ -41,6 +44,8 @@ impl Default for Gui {
             last_main_update: Instant::now(),
             last_combat_update: Instant::now(),
             strategy_grid_hovered: false,
+            strategy_round_seen: None,
+            strategy_flash: None,
             save_slot: 1,
             save_status: None,
             save_slots: Vec::new(),

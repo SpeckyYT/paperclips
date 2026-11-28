@@ -1,11 +1,34 @@
-use eframe::egui::{RichText, Ui};
+use std::time::{Duration, Instant};
+
+use eframe::egui::{Color32, Frame, RichText, Ui};
 use egui_extras::{Column, TableBuilder};
-use paperclips::strategy::StrategyGrid;
+use paperclips::strategy::{Move, StrategyGrid};
 
 use crate::gui::Gui;
 
+const MOVE_FLASH_DURATION: Duration = Duration::from_millis(50);
+
 impl Gui {
     pub fn draw_payoff_grid(&mut self, ui: &mut Ui) {
+        let strategy = &self.paperclips.strategy;
+        let round = (strategy.current_round, strategy.round_counter);
+        let grid = strategy.grid;
+        if strategy.tourney_in_prog && strategy.round_counter > 0 {
+            if self.strategy_round_seen != Some(round) {
+                self.strategy_flash = Some((grid.h_move, grid.v_move, Instant::now()));
+                self.strategy_round_seen = Some(round);
+            }
+        } else {
+            self.strategy_round_seen = None;
+        }
+
+        let flash_moves = self.strategy_flash.and_then(|(h_move, v_move, started)| {
+            (started.elapsed() < MOVE_FLASH_DURATION).then_some((h_move, v_move))
+        });
+        if flash_moves.is_none() {
+            self.strategy_flash = None;
+        }
+
         // this is a shit way to detect it
         let has_labels = self.paperclips.strategy.disable_run_button && !self.paperclips.strategy.results_flag;
 
@@ -30,13 +53,13 @@ impl Gui {
                 });
                 row.col(|ui| {
                     ui.label(choice_a);
-                    ui.label(format!("{aa},{aa}"));
-                    ui.label(format!("{ba},{ab}"));
+                    Self::payoff_label(ui, format!("{aa},{aa}"), flash_moves == Some((Move::A, Move::A)));
+                    Self::payoff_label(ui, format!("{ba},{ab}"), flash_moves == Some((Move::B, Move::A)));
                 });
                 row.col(|ui| {
                     ui.label(choice_b);
-                    ui.label(format!("{ab},{ba}"));
-                    ui.label(format!("{bb},{bb}"));
+                    Self::payoff_label(ui, format!("{ab},{ba}"), flash_moves == Some((Move::A, Move::B)));
+                    Self::payoff_label(ui, format!("{bb},{bb}"), flash_moves == Some((Move::B, Move::B)));
                 });
             });
         });
@@ -48,6 +71,19 @@ impl Gui {
                 line = line.strong();
             }
             ui.label(line);
+        }
+    }
+
+    fn payoff_label(ui: &mut Ui, text: String, flash: bool) {
+        if flash {
+            Frame::new()
+                .fill(Color32::GRAY)
+                .inner_margin(0.0)
+                .show(ui, |ui| {
+                    ui.label(RichText::new(text).color(Color32::BLACK));
+                });
+        } else {
+            ui.label(text);
         }
     }
 }
