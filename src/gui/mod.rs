@@ -1,4 +1,4 @@
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
@@ -6,11 +6,12 @@ use eframe::{
 use kittyaudio::Mixer;
 use paperclips::{PaperClips, util::number_cruncher};
 
-use crate::{gui::groups::strategy::StrategyUiState, save::SaveState};
+use crate::{gui::{groups::strategy::StrategyUiState, update::UpdateTimings}, save::SaveState};
 
 pub const TEN_MS: Duration = Duration::from_millis(10);
 pub const FRAME_60FPS: Duration = Duration::from_millis(16);
 
+pub mod update;
 pub mod groups;
 pub mod blink;
 pub mod threnody;
@@ -20,12 +21,11 @@ pub struct Gui {
     pub paperclips: PaperClips,
     pub save: SaveState,
 
+    update_timings: UpdateTimings,
+
     audio_mixer: Mixer,
     
     strategy_ui: StrategyUiState,
-
-    last_main_update: Instant,
-    last_combat_update: Instant,
 }
 
 impl Default for Gui {
@@ -34,6 +34,8 @@ impl Default for Gui {
             paperclips: PaperClips::default(),
             save: SaveState::new(),
             
+            update_timings: UpdateTimings::default(),
+
             audio_mixer: {
                 let mixer = Mixer::new();
                 mixer.init();
@@ -41,9 +43,6 @@ impl Default for Gui {
             },
             
             strategy_ui: StrategyUiState::default(),
-
-            last_main_update: Instant::now(),
-            last_combat_update: Instant::now(),
         }
     }
 }
@@ -123,35 +122,6 @@ impl App for Gui {
 }
 
 impl Gui {
-    pub fn update_paperclips(&mut self, ui: &mut Ui) {
-        macro_rules! update_time {
-            ($($prop:ident($time:expr) $code:block)*) => {
-                const TOTAL_LOOPS: usize = [$(stringify!($prop)),*].len();
-                $(
-                    let start = Instant::now();
-                    while start.elapsed() < FRAME_60FPS / TOTAL_LOOPS as u32 {
-                        if self.$prop.elapsed() >= $time {
-                            self.$prop += $time;
-                            $code;
-                        } else {
-                            break
-                        }
-                    }
-                )*
-            };
-        }
-        update_time!{
-            last_main_update(TEN_MS) {
-                self.paperclips.main_tick();
-                self.check_threnody();
-            }
-            last_combat_update(FRAME_60FPS) {
-                self.paperclips.update_combat();
-            }
-        }
-
-        ui.request_repaint_after(TEN_MS.saturating_sub(self.last_main_update.elapsed()));
-    }
     pub fn check_threnody(&mut self) {
         if self.paperclips.threnody.check() {
             self.play_threnody();
