@@ -27,7 +27,7 @@ macro_rules! update_timings {
                 [ $(self.$p.next_deadline()),+ ]
                 .into_iter()
                 .min()
-                .unwrap()
+                .unwrap() // unreachable, since `[ $($p),+ ]` is guaranteed to contain at least one element
             }
         }
         impl Default for UpdateTimings {

@@ -22,7 +22,7 @@ impl Default for Console {
 impl Console {
     pub fn push(&mut self, msg: impl Into<Cow<'static, str>>) {
         self.messages.push_back(msg.into());
-        if self.messages.len() > self.max_messages {
+        while self.messages.len() > self.max_messages {
             self.messages.pop_front();
         }
     }

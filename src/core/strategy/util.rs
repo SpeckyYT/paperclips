@@ -11,19 +11,9 @@ pub fn find_biggest_payoff(StrategyGrid { aa, ab, ba, bb, .. }: StrategyGrid) ->
         (BB, bb),
     ]
         .into_iter()
-        .max_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal))
+        .max_by(|a, b| a.1.cmp(&b.1))
         .map(|(side, _)| side)
-        .unwrap_or(AA)
-
-    // if aa>=ab && aa>=ba && aa>=bb {
-    //     AA
-    // } else if ab>=aa && ab>=ba && ab>=bb {
-    //     AB
-    // } else if ba>=aa && ba>=ab && ba>=bb {
-    //     BA
-    // } else {
-    //     BB  
-    // }
+        .unwrap() // unreachable
 }
 
 /// Choose the `Move` (A or B) that does best against the opponent's last
