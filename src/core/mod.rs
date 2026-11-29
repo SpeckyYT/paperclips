@@ -22,6 +22,7 @@ pub mod factory;
 pub mod space;
 pub mod sounds;
 pub mod combat;
+pub mod artifact;
 pub mod end;
 pub mod cheat;
 pub mod rng;
