@@ -30,9 +30,10 @@ pub struct StrategyGrid {
     pub choice_names: (&'static str, &'static str),
 }
 
+/// Outputs a random number in the range of `(1..=10)` (output can be 0, but extremely unlikely)
 #[inline]
 fn random_value(rng: &mut PCRng) -> u8 {
-    (rng.random_float(true) * 9.0 + 1.0).floor() as u8
+    (rng.random_float(true) * 10.0).ceil() as u8
 }
 impl StrategyGrid {
     pub fn random_self(&mut self, rng: &mut PCRng) {

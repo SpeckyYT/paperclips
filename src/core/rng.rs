@@ -50,8 +50,8 @@ impl PCRng {
     }
     // 0.0..1.0
     #[inline]
-    pub fn random_float(&mut self, one_is_best: bool) -> Float {
-        let [ best, worst ] = match one_is_best {
+    pub fn random_float(&mut self, higher_is_better: bool) -> Float {
+        let [ best, worst ] = match higher_is_better {
             true => [ PREV_BELOW_ONE, 0.0 ],
             false => [ 0.0, PREV_BELOW_ONE ],
         };
@@ -70,15 +70,16 @@ impl PCRng {
         }
     }
     #[inline]
-    pub fn is_best(&mut self) -> bool {
+    pub const fn is_best(&self) -> bool {
         matches!(self.rng_kind, RngKind::Best)
     }
     #[inline]
-    pub fn is_worst(&mut self) -> bool {
+    pub const fn is_worst(&self) -> bool {
         matches!(self.rng_kind, RngKind::Worst)
     }
 }
 
+#[inline]
 pub fn sm64_rng(input: &mut u16) -> u16 {
     if *input == 0x560a {
         *input = 0; // prevent a two-number loop

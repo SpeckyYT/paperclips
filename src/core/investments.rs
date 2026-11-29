@@ -243,7 +243,7 @@ impl PaperClips {
 }
 
 pub fn generate_symbol(rng: &mut PCRng) -> Symbol {
-    let letters = match rng.random_float(false) {
+    let letters: u8 = match rng.random_float_no_best() {
         0.0..=0.01 => 1,
         0.01..=0.1 => 2,
         0.1..=0.4 => 3,
