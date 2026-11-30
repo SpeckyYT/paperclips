@@ -57,6 +57,8 @@ impl App for Gui {
     }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
+        egui_extras::install_image_loaders(ui.ctx());
+
         self.update_paperclips(ui);
 
         Panel::top("console").show(ui, |ui| {
@@ -115,6 +117,10 @@ impl App for Gui {
                         self.draw_strategy_group(right);
                     }
                     // self.draw_combat_group(right); // TODO
+                    
+                    if !self.paperclips.artifacts.unlocked_artifacts.is_empty() || !self.paperclips.artifacts.active_artifacts.is_empty() {
+                        self.draw_artifacts_group(right); // TODO
+                    }
                 });
             });
         });

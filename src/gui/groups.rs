@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
-use paperclips::{Float, console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -677,6 +677,9 @@ impl Gui {
         if ui.button("Reset Prestige").clicked() {
             pc.reset_prestige();
         }
+        if ui.button("Reset Artifacts").clicked() {
+            pc.reset_artifacts();
+        }
 
         if ui.button("Destroy all Humans").clicked() {
             pc.space.hypno_drone_event = Some(Instant::now());
@@ -702,5 +705,92 @@ impl Gui {
         if ui.button("Reset").clicked() {
             self.paperclips.reset();
         }
+    }
+
+    pub fn draw_artifacts_group(&mut self, ui: &mut Ui) {
+        let artifacts = &mut self.paperclips.artifacts;
+
+        ui.group(|ui| {
+            ui.heading("Artifacts");
+
+            ui.label("Active Artifacts");
+            ui.horizontal(|ui| {
+                for artifact in &artifacts.active_artifacts {
+                    if ui.image(artifact.icon.clone()).interact(Sense::click()).clicked() {
+                        artifacts.selected_artifact = Some(artifact);
+                    }
+                }
+            });
+
+            let mut compression_artifacts = UnlockedArtifacts::new();
+            let mut alien_artifacts = UnlockedArtifacts::new();
+            for artifact in &artifacts.unlocked_artifacts {
+                match artifact.kind {
+                    ArtifactKind::Compression => compression_artifacts.push(*artifact),
+                    ArtifactKind::Alien => alien_artifacts.push(*artifact),
+                }
+            }
+
+            for (label, artifact_group) in [
+                ("Compression Artifacts", &compression_artifacts),
+                ("Alien Artifacts", &alien_artifacts),
+            ] {
+                if artifact_group.is_empty() {
+                    continue;
+                }
+
+                ui.separator();
+                ui.label(label);
+                ui.group(|ui| {
+                    ui.horizontal(|ui| {
+                        for &artifact in artifact_group {
+                            if ui.image(artifact.icon.clone()).interact(Sense::click()).clicked() {
+                                artifacts.selected_artifact = Some(artifact);
+                            }
+                        }
+                    });
+                });
+            }
+
+            if let Some(selected_artifact) = artifacts.selected_artifact {
+                ui.separator();
+
+                ui.heading(selected_artifact.title);
+                ui.label(selected_artifact.description);
+
+                let is_full = artifacts.active_artifacts.is_full();
+                let active_index = artifacts
+                    .active_artifacts
+                    .iter()
+                    .position(|artifact| artifact.index == selected_artifact.index);
+                let button_text = match (active_index, is_full) {
+                    (None, true) => None,
+                    (None, false) => Some("Activate"),
+                    (Some(_), _) => Some("Deactivate"),
+                };
+
+                if let Some(button_text) = button_text {
+                    if ui.button(button_text).clicked() {
+                        match active_index {
+                            Some(i) => {
+                                artifacts.active_artifacts.remove(i);
+                                artifacts.unlocked_artifacts.push(selected_artifact);
+                            }
+                            None => {
+                                if let Some(index) = artifacts
+                                    .unlocked_artifacts
+                                    .iter()
+                                    .position(|artifact| artifact.index == selected_artifact.index)
+                                {
+                                    let artifact = artifacts.unlocked_artifacts.remove(index);
+                                    artifacts.active_artifacts.push(artifact);
+                                }
+                            }
+                        }
+                        artifacts.selected_artifact = None;
+                    }
+                }
+            }
+        });
     }
 }

@@ -63,7 +63,7 @@ pub struct Combat {
     pub bonus_honor: Honor,
 
     pub battle_name: BattleName,
-    #[serde(with = "crate::core::serde_adapters::battle_numbers_serde")]
+    #[serde(with = "crate::core::serde_adapters::combat_battle_numbers")]
     pub battle_numbers: BattleNumbers,
     /// # threnodyTitle
     pub threnody_title: ArrayString<MAX_BATTLENAME_LEN>,

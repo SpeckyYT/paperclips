@@ -1,4 +1,4 @@
-pub(crate) mod battle_numbers_serde {
+pub(crate) mod combat_battle_numbers {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     use crate::core::{
@@ -28,7 +28,7 @@ pub(crate) mod battle_numbers_serde {
     }
 }
 
-pub(crate) mod choice_names_serde {
+pub(crate) mod strategy_choice_names {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     use crate::core::strategy::CHOICE_NAMES;
@@ -61,7 +61,7 @@ pub(crate) mod choice_names_serde {
     }
 }
 
-pub(crate) mod strats_serde {
+pub(crate) mod strategy_strats {
     use arrayvec::ArrayVec;
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
@@ -101,7 +101,7 @@ pub(crate) mod strats_serde {
     }
 }
 
-pub(crate) mod fight_serde {
+pub(crate) mod strategy_fight {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     use crate::core::strategy::strategies::{ALL_STRATS, Strat};
@@ -133,7 +133,7 @@ pub(crate) mod fight_serde {
     }
 }
 
-pub(crate) mod pick_serde {
+pub(crate) mod strategy_pick {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     use crate::core::strategy::strategies::{ALL_STRATS, Strat};
@@ -156,7 +156,7 @@ pub(crate) mod pick_serde {
     }
 }
 
-pub(crate) mod statuses_serde {
+pub(crate) mod project_statuses {
     use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
     use crate::core::project::{PROJECTS_COUNT, ProjectStatus};
@@ -181,6 +181,108 @@ pub(crate) mod statuses_serde {
         statuses.try_into().map_err(|statuses: Vec<ProjectStatus>| {
             serde::de::Error::custom(format!(
                 "expected {PROJECTS_COUNT} project statuses, found {}",
+                statuses.len()
+            ))
+        })
+    }
+}
+
+pub(crate) mod artifact_refs {
+    use arrayvec::ArrayVec;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use crate::core::artifact::{ARTIFACTS, Artifact};
+
+    pub fn serialize<S, const N: usize>(
+        value: &ArrayVec<&'static Artifact, N>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        value
+            .iter()
+            .map(|artifact| artifact.index)
+            .collect::<Vec<_>>()
+            .serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D, const N: usize>(
+        deserializer: D,
+    ) -> Result<ArrayVec<&'static Artifact, N>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let indices = Vec::<usize>::deserialize(deserializer)?;
+        let mut artifacts = ArrayVec::new();
+        for index in indices {
+            let artifact = ARTIFACTS
+                .get(index)
+                .ok_or_else(|| serde::de::Error::custom("invalid artifact index"))?;
+            artifacts
+                .try_push(artifact)
+                .map_err(|_| serde::de::Error::custom("too many saved artifacts"))?;
+        }
+        Ok(artifacts)
+    }
+}
+
+pub(crate) mod artifact_selected {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use crate::core::artifact::{ARTIFACTS, Artifact};
+
+    pub fn serialize<S>(
+        value: &Option<&'static Artifact>,
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        value.map(|artifact| artifact.index).serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(
+        deserializer: D,
+    ) -> Result<Option<&'static Artifact>, D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        Option::<usize>::deserialize(deserializer)?
+            .map(|index| {
+                ARTIFACTS
+                    .get(index)
+                    .ok_or_else(|| serde::de::Error::custom("invalid selected artifact index"))
+            })
+            .transpose()
+    }
+}
+
+pub(crate) mod artifact_statuses {
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+
+    use crate::core::artifact::{ARTIFACTS_COUNT, ArtifactStatus};
+
+    pub fn serialize<S>(
+        value: &[ArtifactStatus; ARTIFACTS_COUNT],
+        serializer: S,
+    ) -> Result<S::Ok, S::Error>
+    where
+        S: Serializer,
+    {
+        value.as_slice().serialize(serializer)
+    }
+
+    pub fn deserialize<'de, D>(
+        deserializer: D,
+    ) -> Result<[ArtifactStatus; ARTIFACTS_COUNT], D::Error>
+    where
+        D: Deserializer<'de>,
+    {
+        let statuses = Vec::<ArtifactStatus>::deserialize(deserializer)?;
+        statuses.try_into().map_err(|statuses: Vec<ArtifactStatus>| {
+            serde::de::Error::custom(format!(
+                "expected {ARTIFACTS_COUNT} artifact statuses, found {}",
                 statuses.len()
             ))
         })

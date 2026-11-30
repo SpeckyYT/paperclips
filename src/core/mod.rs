@@ -3,7 +3,7 @@
 use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
-use crate::{business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::End, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::Artifacts, business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::End, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -50,6 +50,7 @@ pub struct PaperClips {
     pub space: Space,
     pub combat: Combat,
     pub threnody: Threnody,
+    pub artifacts: Artifacts,
     pub end: End,
     pub rng: PCRng,
 }
@@ -75,6 +76,7 @@ impl Default for PaperClips {
             space: Space::default(),
             combat: Combat::default(),
             threnody: Threnody::default(),
+            artifacts: Artifacts::default(),
             end: End::default(),
             rng: PCRng::default(),
         }
@@ -321,15 +323,21 @@ impl PaperClips {
     pub fn reset(&mut self) {
         let prestige_u = self.business.prestige_u;
         let prestige_s = self.computational.prestige_s;
+        let artifacts = self.artifacts.clone();
 
         *self = Default::default();
 
         self.business.prestige_u = prestige_u;
         self.computational.prestige_s = prestige_s;
+        self.artifacts = artifacts;
     }
 
     pub fn reset_prestige(&mut self) {
         self.business.prestige_u = 0;
         self.computational.prestige_s = 0;
+    }
+
+    pub fn reset_artifacts(&mut self) {
+        self.artifacts = Artifacts::default();
     }
 }

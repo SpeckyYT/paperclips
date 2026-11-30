@@ -26,7 +26,7 @@ pub struct StrategyGrid {
     pub v_move: Move,
     pub h_move_prev: Move,
     pub v_move_prev: Move,
-    #[serde(with = "crate::core::serde_adapters::choice_names_serde")]
+    #[serde(with = "crate::core::serde_adapters::strategy_choice_names")]
     pub choice_names: (&'static str, &'static str),
 }
 
@@ -146,7 +146,7 @@ pub struct Strategy {
 
     pub grid: StrategyGrid,
 
-    #[serde(with = "crate::core::serde_adapters::strats_serde")]
+    #[serde(with = "crate::core::serde_adapters::strategy_strats")]
     pub strats: ArrayVec<(&'static Strat, u16), STRAT_COUNT>,
 
     pub yomi: Float,
@@ -156,7 +156,7 @@ pub struct Strategy {
     pub tourney_report_display: TourneyDisplay,
 
     /// # (hStrat, vStrat)
-    #[serde(with = "crate::core::serde_adapters::fight_serde")]
+    #[serde(with = "crate::core::serde_adapters::strategy_fight")]
     pub fight: (&'static Strat, &'static Strat),
     // var stratCounter = 0;
     // var roundNum = 0;
@@ -168,7 +168,7 @@ pub struct Strategy {
     // var winnerPtr = 0;
     // var placeScore = 0;
     // var showScore = 0;
-    #[serde(with = "crate::core::serde_adapters::pick_serde")]
+    #[serde(with = "crate::core::serde_adapters::strategy_pick")]
     pub pick: &'static Strat,
 
     pub auto_tourney_flag: bool,

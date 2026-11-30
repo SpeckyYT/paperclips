@@ -143,7 +143,8 @@ fn ensure_save_slot_exists(
 #[cfg(test)]
 mod tests {
     use paperclips::{
-        Float, PaperClips, project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat},
+        Float, PaperClips, artifact::{ARTIFACT_22, ARTIFACT_32, ArtifactStatus},
+        project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat},
     };
 
 use crate::save::SaveFile;
@@ -159,6 +160,11 @@ use crate::save::SaveFile;
         game.business.clips = CLIPS;
         game.strategy.pick = &STRATEGY;
         game.projects.statuses[PROJECT_2.index] = ProjectStatus::Buyable;
+        game.artifacts.active_artifacts.push(&ARTIFACT_22);
+        game.artifacts.unlocked_artifacts.push(&ARTIFACT_32);
+        game.artifacts.statuses[ARTIFACT_22.index] = ArtifactStatus::Activated;
+        game.artifacts.statuses[ARTIFACT_32.index] = ArtifactStatus::Unlocked;
+        game.artifacts.selected_artifact = Some(&ARTIFACT_32);
 
         let serialized = serde_json::to_string(&SaveFile::new(game)).expect("game state should serialize");
         let restored = serde_json::from_str::<SaveFile>(&serialized)
@@ -173,6 +179,30 @@ use crate::save::SaveFile;
         assert_eq!(
             restored.projects.buyable_projects[0].1.index,
             PROJECT_2.index
+        );
+        assert_eq!(
+            restored.artifacts.active_artifacts[0].index,
+            ARTIFACT_22.index
+        );
+        assert_eq!(
+            restored.artifacts.unlocked_artifacts[0].index,
+            ARTIFACT_32.index
+        );
+        assert_eq!(
+            restored.artifacts.statuses[ARTIFACT_22.index],
+            ArtifactStatus::Activated
+        );
+        assert_eq!(
+            restored.artifacts.statuses[ARTIFACT_32.index],
+            ArtifactStatus::Unlocked
+        );
+        assert_eq!(
+            restored
+                .artifacts
+                .selected_artifact
+                .expect("selected artifact should restore")
+                .index,
+            ARTIFACT_32.index
         );
     }
 }

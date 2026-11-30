@@ -1,4 +1,24 @@
+use arrayvec::ArrayVec;
 use eframe::egui::{ImageSource, include_image};
+use serde::{Deserialize, Serialize};
+
+pub const MAX_ACTIVE_ARTIFACTS: usize = 5;
+
+pub type ActiveArtifacts = ArrayVec<&'static Artifact, MAX_ACTIVE_ARTIFACTS>;
+pub type UnlockedArtifacts = ArrayVec<&'static Artifact, ARTIFACTS_COUNT>;
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct Artifacts {
+    #[serde(with = "crate::core::serde_adapters::artifact_refs")]
+    pub active_artifacts: ActiveArtifacts,
+    #[serde(with = "crate::core::serde_adapters::artifact_refs")]
+    pub unlocked_artifacts: UnlockedArtifacts,
+    #[serde(with = "crate::core::serde_adapters::artifact_statuses")]
+    pub statuses: [ArtifactStatus; ARTIFACTS_COUNT],
+
+    #[serde(with = "crate::core::serde_adapters::artifact_selected")]
+    pub selected_artifact: Option<&'static Artifact>,
+}
 
 #[derive(Debug, Clone)]
 pub struct Artifact {
@@ -14,15 +34,22 @@ pub struct Artifact {
     pub index: usize,
 }
 
+impl PartialEq for Artifact {
+    fn eq(&self, other: &Self) -> bool {
+        self.index == other.index
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ArtifactKind {
     Compression,
     Alien,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ArtifactStatus {
     /// On the map to unlock
+    #[default]
     Locked,
     /// In the inventory
     Unlocked,
@@ -47,7 +74,7 @@ macro_rules! artifacts {
     };
     (@inner $idx:expr; [ $($acc:ident,)* ] ; ) => {
         pub const ARTIFACTS_COUNT: usize = $idx;
-        pub const ARTIFACTS: [Artifact; ARTIFACTS_COUNT ] = [ $($acc,)* ];
+        pub static ARTIFACTS: [Artifact; ARTIFACTS_COUNT ] = [ $($acc,)* ];
         pub const ARTIFACTS_STATUSES: [ArtifactStatus; ARTIFACTS_COUNT] = [ ArtifactStatus::Locked; ARTIFACTS_COUNT ];
     };
 }

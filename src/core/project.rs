@@ -7,13 +7,15 @@ use serde::{Deserialize, Serialize};
 
 pub const DRIFT_KING_MESSAGE_COST: Float = 1.0;
 
+pub type ProjectsVec = ArrayVec<(Instant, &'static Project), PROJECTS_COUNT>;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Projects {
     pub flag: bool,
 
     #[serde(skip)]
-    pub buyable_projects: ArrayVec<(Instant, &'static Project), PROJECTS_COUNT>,
-    #[serde(with = "crate::core::serde_adapters::statuses_serde")]
+    pub buyable_projects: ProjectsVec,
+    #[serde(with = "crate::core::serde_adapters::project_statuses")]
     pub statuses: [ProjectStatus; PROJECTS_COUNT],
 
     pub bribe: Float,
@@ -24,7 +26,7 @@ impl Default for Projects {
         Self {
             flag: false,
 
-            buyable_projects: ArrayVec::new(),
+            buyable_projects: ProjectsVec::new(),
             statuses: PROJECTS_STATUSES,
 
             bribe: 1000000.0,
