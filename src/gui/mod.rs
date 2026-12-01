@@ -26,6 +26,7 @@ pub struct Gui {
     audio_mixer: Mixer,
     
     strategy_ui: StrategyUiState,
+    pending_project_modal: Option<usize>,
 }
 
 impl Default for Gui {
@@ -43,6 +44,7 @@ impl Default for Gui {
             },
             
             strategy_ui: StrategyUiState::default(),
+            pending_project_modal: None,
         }
     }
 }

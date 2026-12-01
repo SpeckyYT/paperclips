@@ -236,9 +236,10 @@ impl Gui {
     }
     
     pub fn draw_projects_group(&mut self, ui: &mut Ui) {
-        let pc = &mut self.paperclips;
+        let mut requested_modal = None;
 
         ui.group(|ui| {
+            let pc = &mut self.paperclips;
             ui.heading("Projects");
             ui.separator();
     
@@ -270,12 +271,51 @@ impl Gui {
                     if affordable {
                         let pj = pj.interact(Sense::CLICK).on_hover_cursor(CursorIcon::PointingHand);
                         if pj.clicked() {
-                            pc.buy_project(bpi);
+                            if project.modal.is_some() {
+                                requested_modal = Some(project.index);
+                            } else {
+                                pc.buy_project(bpi);
+                            }
                         }
                     }
                 });
             }
         });
+
+        if requested_modal.is_some() {
+            self.pending_project_modal = requested_modal;
+        }
+
+        if let Some(project_id) = self.pending_project_modal {
+            let pending_modal = self
+                .paperclips
+                .projects
+                .buyable_projects
+                .iter()
+                .find(|(_, project)| project.index == project_id)
+                .map(|(_, project)| (project.cost.1, project.modal));
+
+            if let Some((can_buy, Some(modal))) = pending_modal && can_buy(&self.paperclips) {
+                match modal(&mut self.paperclips, ui) {
+                    Some(true) => {
+                        self.pending_project_modal = None;
+                        if let Some(project_index) = self
+                            .paperclips
+                            .projects
+                            .buyable_projects
+                            .iter()
+                            .position(|(_, project)| project.index == project_id)
+                        {
+                            self.paperclips.buy_project(project_index);
+                        }
+                    }
+                    Some(false) => self.pending_project_modal = None,
+                    None => {}
+                }
+            } else {
+                self.pending_project_modal = None;
+            }
+        }
     }
     
     pub fn draw_investments_group(&mut self, ui: &mut Ui) {

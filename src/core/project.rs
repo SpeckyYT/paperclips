@@ -1,5 +1,6 @@
 use std::{borrow::Cow, time::Instant};
 
+use eframe::egui::{Id, Modal, Ui};
 use crate::{Float, PaperClips, combat::THRENODY_START, computational::MEM_SIZE, space::PROBE_COST, strategy::strategies::*, util::powf};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
@@ -109,6 +110,8 @@ pub struct Project {
     pub cost: (Body, fn(&PaperClips) -> bool),
     /// # effect
     pub effect: fn(&mut PaperClips),
+    /// Useful for porting `confirm()/prompt()/alert()`
+    pub modal: Option<fn(&mut PaperClips, &mut Ui) -> Option<bool>>,
 
     /// Doesn't exist in the original, but is useful
     pub index: usize,
@@ -136,16 +139,17 @@ pub enum ProjectStatus {
 }
 
 macro_rules! projects {
-    ( $( $name:ident { title: $title:expr, description: $desc:expr, trigger: $trigger:expr, cost: ($cost_body:expr, $cost_fn:expr $(,)?), effect: $effect:expr $(,)? } )+ ) => {
-        projects!(@inner 0usize; [ ]; $( $name { title: $title, description: $desc, trigger: $trigger, cost: ($cost_body, $cost_fn), effect: $effect } )+ );
+    ( $( $name:ident { title: $title:expr, description: $desc:expr, trigger: $trigger:expr, cost: ($cost_body:expr, $cost_fn:expr $(,)?), $( modal: $modal:expr, )? effect: $effect:expr $(,)? } )+ ) => {
+        projects!(@inner 0usize; [ ]; $( $name { title: $title, description: $desc, trigger: $trigger, cost: ($cost_body, $cost_fn), $( modal: $modal, )? effect: $effect } )+ );
     };
-    (@inner $idx:expr; [ $($acc:ident,)* ] ; $name:ident { title: $title:expr, description: $desc:expr, trigger: $trigger:expr, cost: ($cost_body:expr, $cost_fn:expr $(,)?), effect: $effect:expr } $( $rest:tt )* ) => {
+    (@inner $idx:expr; [ $($acc:ident,)* ] ; $name:ident { title: $title:expr, description: $desc:expr, trigger: $trigger:expr, cost: ($cost_body:expr, $cost_fn:expr $(,)?), $( modal: $modal:expr, )? effect: $effect:expr } $( $rest:tt )* ) => {
         pub const $name: Project = Project {
             index: $idx,
             title: projects!(# $title),
             description: projects!(# $desc),
             trigger: $trigger,
             cost: (projects!(# $cost_body), $cost_fn),
+            modal: projects!(@modal $( $modal )?),
             effect: $effect,
         };
 
@@ -156,6 +160,8 @@ macro_rules! projects {
         pub const PROJECTS: [Project; PROJECTS_COUNT ] = [ $($acc,)* ];
         pub const PROJECTS_STATUSES: [ProjectStatus; PROJECTS_COUNT] = [ ProjectStatus::Locked; PROJECTS_COUNT ];
     };
+    (@modal $modal:expr) => { Some($modal) };
+    (@modal) => { None };
     ( # $s:literal ) => { Body::Static($s) };
     ( # $e:expr ) => { Body::Dynamic($e) };
 }
@@ -1209,7 +1215,28 @@ projects! {
         description: "Return to the beginning",
         trigger: |pc| pc.computational.operations <= -10000.0,
         cost: ("(-10,000 ops)", |pc| pc.computational.operations <= -10000.0),
-        effect: effect_noop,
+        modal: |_pc, ui| {
+            let modal = Modal::new(Id::unique("temporal_reversion_confirmation"))
+                .show(ui.ctx(), |ui| {
+                    ui.heading("Restart?");
+                    ui.label("Are you sure you want to restart?");
+                    ui.horizontal(|ui| (ui.button("Restart").clicked(), ui.button("Cancel").clicked()))
+                    .inner
+                });
+
+            if modal.should_close() || modal.inner.1 {
+                Some(false)
+            } else if modal.inner.0 {
+                Some(true)
+            } else {
+                None
+            }
+        },
+        effect: |pc| {
+            pc.computational.standard_ops += 10000.0;
+            pc.console.push("Restart");
+            pc.reset();
+        },
     }
     PROJECT_218 {
         title: "Limerick (cont.)",
