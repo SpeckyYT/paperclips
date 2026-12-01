@@ -928,14 +928,24 @@ projects! {
         description: "Utilize Probe Speed to outmaneuver enemies in battle",
         trigger: |pc| pc.projects.is_active(PROJECT_131) && pc.space.probes_lost_combat >= 10000000.0,
         cost: ("(175,000 ops, 45,000 yomi)", |pc| req_operations(175000.0)(pc) && req_yomi(45000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 175000.0;
+            pc.strategy.yomi -= 15000.0;
+            pc.combat.attack_speed_flag = true;
+            pc.console.push("OODA Loop routines uploaded. Probe Speed now affects defensive maneuvering.");
+        },
     }
     PROJECT_121 {
         title: "Name the battles",
         description: "Give each battle a unique name, increase max trust for probes",
         trigger: |pc| pc.space.probes_lost_combat >= 10000000.0,
         cost: ("(225,000 creat)", |pc| req_creativity(225000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.creativity -= 225000.0;
+            pc.combat.battle_name_flag = true;
+            pc.combat.battle_end_timer = 200;
+            pc.console.push("What I have done up to this is nothing. I am only at the beginning of the course I must run.");
+        },
     }
     PROJECT_125 {
         title: "Momentum",
