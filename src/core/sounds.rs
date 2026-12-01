@@ -1,15 +1,13 @@
 use serde::{Deserialize, Serialize};
 
-use crate::Float;
-
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Threnody {
     pub should_play: bool,
     #[serde(default = "default_threnody_cost")]
-    pub cost: Float,
+    pub cost: u32,
 }
 
-const fn default_threnody_cost() -> Float { 50_000.0 }
+const fn default_threnody_cost() -> u32 { 50_000 }
 
 impl Threnody {
     #[inline]

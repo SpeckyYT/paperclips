@@ -1030,14 +1030,14 @@ projects! {
         description: "Gain 10,000 honor",
         trigger: |pc| pc.projects.is_active(PROJECT_121) && pc.space.probe_used_trust >= pc.space.max_trust,
         cost: (
-            |pc| format!("({:.0} creat, {:.0} yomi)", pc.threnody.cost, pc.threnody.cost / 10.0),
-            |pc| req_creativity(pc.threnody.cost)(pc) && req_yomi(pc.threnody.cost / 10.0)(pc),
+            |pc| format!("({:.0} creat, {:.0} yomi)", pc.threnody.cost, pc.threnody.cost / 10),
+            |pc| req_creativity(pc.threnody.cost as Float)(pc) && req_yomi((pc.threnody.cost / 10) as Float)(pc),
         ),
         effect: |pc| {
             pc.threnody.play();
-            pc.computational.creativity -= pc.threnody.cost;
-            pc.strategy.yomi -= pc.threnody.cost / 10.0;
-            pc.threnody.cost += 10000.0;
+            pc.computational.creativity -= pc.threnody.cost as Float;
+            pc.strategy.yomi -= (pc.threnody.cost / 10)  as Float;
+            pc.threnody.cost += 10000;
             pc.combat.honor += 10000;
             pc.console.push("Deep Listening is listening in every possible way to everything possible to hear no matter what you are doing.");
             *pc.projects.status_mut(PROJECT_133) = Locked;
