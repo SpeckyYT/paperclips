@@ -22,10 +22,10 @@ pub const PROBE_COMBAT_BASE_RATE: Float = 0.15;
 pub const DEATH_THRESHOLD: Float = 0.5;
 
 pub const DEFAULT_BATTLENAME: &str = "Durenstein 1";
-pub const THRENODY_START: &str = "Threnody for the Heroes of ";
+pub const THRENODY_START: &str = "Threnody for the Heroes of";
 // max battle name + space + max number base 10 (+1 for ceiling)
 pub const MAX_BATTLENAME_LEN: usize = max_battlename_len()+1 + 1+BattleID::MAX.ilog10() as usize;
-pub const MAX_THRENODY_LEN: usize = THRENODY_START.len() + MAX_BATTLENAME_LEN;
+pub const MAX_THRENODY_LEN: usize = THRENODY_START.len()+1 + MAX_BATTLENAME_LEN;
 pub const WAR_TRIGGER: Float = 1000000.0;
 
 pub type BattleID = u32;
