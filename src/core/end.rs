@@ -4,10 +4,10 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct End {
     pub dismantle: Dismantle,
-    pub timer1: u8,
-    pub timer2: u8,
+    pub timer1: u16,
+    pub timer2: u16,
     pub timer3: u8,
-    pub timer4: u8,
+    pub timer4: u16,
     pub timer5: u8,
     pub timer6: u16,
 }
@@ -23,6 +23,18 @@ pub enum Dismantle {
     Quantum = 5,
     Processors = 6,
     Memory = 7,
+}
+
+impl End {
+    #[inline]
+    pub fn not_dismantled(&self, stage: Dismantle) -> bool {
+        self.dismantle < stage
+    }
+
+    #[inline]
+    pub fn is_dismantled(&self, stage: Dismantle) -> bool {
+        self.dismantle >= stage
+    }
 }
 
 impl PaperClips {
@@ -83,7 +95,7 @@ impl PaperClips {
         //     // tournamentManagementElement.style.display = "none";
         // }
 
-        if self.end.dismantle >= Dismantle::Quantum {
+        if self.end.is_dismantled(Dismantle::Quantum) {
             // TODO handle GUI
             // btnQcomputeElement.style.display = "none";
             self.qchips.chips.iter_mut().for_each(|c| *c = 0.5);

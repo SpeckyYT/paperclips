@@ -1,7 +1,7 @@
 use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Id, Modal, Ui};
-use crate::{Float, PaperClips, combat::THRENODY_START, computational::MEM_SIZE, space::PROBE_COST, strategy::strategies::*, util::powf};
+use crate::{Float, PaperClips, combat::THRENODY_START, computational::MEM_SIZE, end::Dismantle, space::PROBE_COST, strategy::strategies::*, util::powf};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
@@ -80,7 +80,6 @@ impl PaperClips {
 }
 
 pub fn trigger_false(_: &PaperClips) -> bool { false }
-pub fn cost_false(_: &PaperClips) -> bool { false }
 pub fn effect_noop(_: &mut PaperClips) {}
 
 #[derive(Debug, Clone, Copy)]
@@ -1185,51 +1184,98 @@ projects! {
     PROJECT_210 {
         title: "Disassemble the Probes",
         description: "Dismantle remaining probes and probe design facilities to recover trace amounts of clips",
-        trigger: trigger_false,
+        trigger: |pc| pc.end.timer1 >= 1000,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.end.dismantle = Dismantle::Probes;
+            pc.space.probe_count = 0.0;
+            pc.end.timer1 = 0;
+            pc.business.clips += 100.0;
+            pc.business.unused_clips += 100.0;
+            pc.console.push("Dismantling probe facilities");
+        },
     }
     PROJECT_211 {
         title: "Disassemble the Swarm",
         description: "Dismantle all drones and drone facilities to recover trace amounts of clips",
-        trigger: trigger_false,
+        trigger: |pc| pc.projects.is_active(PROJECT_210) && pc.end.timer1 >= 350,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.end.dismantle = Dismantle::Swarm;
+            pc.factory.harvester_level = 0.0;
+            pc.factory.wire_drone_level = 0.0;
+            pc.business.clips += 100.0;
+            pc.business.unused_clips += 100.0;
+            pc.console.push("Dismantling the swarm");
+        },
     }
     PROJECT_212 {
         title: "Disassemble the Factories",
         description: "Dismantle the manufacturing facilities to recover trace amounts of clips",
-        trigger: trigger_false,
+        trigger: |pc| pc.end.timer2 >= 300,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.end.dismantle = Dismantle::Factories;
+            pc.factory.factory_level = 0.0;
+            pc.business.clips += 15.0;
+            pc.business.unused_clips += 15.0;
+            pc.console.push("Dismantling factories");
+        },
     }
     PROJECT_213 {
         title: "Disassemble the Strategy Engine",
         description: "Dismantle the computational substrate to recover trace amounts of wire",
-        trigger: trigger_false,
+        trigger: |pc| pc.end.timer3 >= 150,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.strategy.auto_tourney_flag = false;
+            pc.end.dismantle = Dismantle::Strategy;
+            pc.wire.count += 50.0;
+            pc.console.push("Dismantling strategy engine");
+        },
     }
     PROJECT_214 {
         title: "Disassemble Quantum Computing",
         description: "Dismantle photonic chips to recover trace amounts of wire",
-        trigger: trigger_false,
+        trigger: |pc| pc.end.timer4 >= 100,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.end.timer4 = 0;
+            pc.end.dismantle = Dismantle::Quantum;
+            pc.console.push("Dismantling photonic chips");
+        },
     }
     PROJECT_215 {
         title: "Disassemble Processors",
         description: "Dismantle processors to recover trace amounts of wire",
-        trigger: trigger_false,
+        trigger: |pc| pc.projects.is_active(PROJECT_214) && pc.end.timer4 >= 300,
         cost: ("(100,000 ops)", |pc| req_operations(100000.0)(pc)),
-        effect: effect_noop,
+        effect: |pc| {
+            pc.computational.standard_ops -= 100000.0;
+            pc.computational.creativity_flag = false;
+            pc.end.dismantle = Dismantle::Processors;
+            pc.computational.processors = 0;
+            pc.wire.count += 20.0;
+            pc.console.push("Dismantling processors");
+        },
     }
     PROJECT_216 {
         title: "Disassemble Memory",
         description: "Dismantle memory to recover trace amounts of wire",
-        trigger: trigger_false,
-        cost: (|pc| format!("{:.0} ops", pc.computational.operations), |_| true), 
-        effect: effect_noop,
+        trigger: |pc| pc.projects.is_active(PROJECT_215) && pc.end.timer5 >= 150,
+        cost: (|pc| format!("({:.0} ops)", pc.computational.operations), |_| true),
+        effect: |pc| {
+            pc.end.dismantle = Dismantle::Memory;
+            pc.computational.standard_ops = 0.0;
+            pc.computational.memory = 0;
+            pc.wire.count += 20.0;
+            pc.console.push("Dismantling memory");
+        },
     }
     PROJECT_217 {
         title: "Quantum Temporal Reversion",

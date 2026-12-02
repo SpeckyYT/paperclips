@@ -161,14 +161,14 @@ impl Gui {
                 }
 
                 // #swarmGiftDiv
-                if pc.factory.swarm_flag && !(pc.end.dismantle >= Dismantle::Swarm && pc.end.timer2 >= 50) {
+                if pc.factory.swarm_flag && !(pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 50) {
                     ui.label(format!("Swarm Gifts: {:.0}", pc.factory.swarm_gifts));
                 }
     
                 let enable_compute_trust_buttons = c.trust > c.processors as i32 + c.memory as i32 /* && swarmGifts > 0 */;
 
                 // #processorDisplay
-                if true /* dismantle >= 6 */ {
+                if pc.end.not_dismantled(Dismantle::Processors) {
                     ui.horizontal(|ui| {
                         ui.add_enabled_ui(enable_compute_trust_buttons, |ui| {
                             if ui.button("Processors").clicked() {
@@ -736,6 +736,16 @@ impl Gui {
         }
         if ui.button("Set Avail Matter to 0").clicked() {
             pc.zero_matter();
+        }
+        if ui.button("Start Dismantle Sequence").clicked() {
+            pc.end.dismantle = Dismantle::Probes;
+            pc.space.space_flag = true;
+            pc.end.timer1 = 0;
+            pc.end.timer2 = 0;
+            pc.end.timer3 = 0;
+            pc.end.timer4 = 0;
+            pc.end.timer5 = 0;
+            pc.projects.statuses[paperclips::project::PROJECT_148.index] = paperclips::project::ProjectStatus::Bought;
         }
 
         // cheats that aren't in the original code

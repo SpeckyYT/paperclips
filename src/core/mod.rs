@@ -3,7 +3,7 @@
 use std::time::Duration;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::Artifacts, business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::End, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::Artifacts, business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -36,7 +36,6 @@ pub struct PaperClips {
 
     pub milestone_flag: u8, // TODO: enum maybe?
     pub human_flag: bool,
-    pub dismantle: u8, // TODO: enum maybe? part 2
 
     pub console: Console,
     pub business: Business,
@@ -62,7 +61,6 @@ impl Default for PaperClips {
 
             milestone_flag: 0,
             human_flag: true,
-            dismantle: 0,
 
             console: Console::default(),
             business: Business::default(),
@@ -152,7 +150,7 @@ impl PaperClips {
         } else {
             1.0
         };
-        if self.dismantle < 4 {
+        if self.end.not_dismantled(Dismantle::Strategy) {
             self.clip_click(self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate);
         }
 
@@ -170,7 +168,7 @@ impl PaperClips {
         }
 
         // Auto-Clipper
-        if self.dismantle < 4 {
+        if self.end.not_dismantled(Dismantle::Strategy) {
             self.clip_click(self.business.clipper_boost * (self.business.clipper_level / 100.0));
             self.clip_click(self.business.mega_clipper_boost * (self.business.mega_clipper_level * 5.0));
         }
