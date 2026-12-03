@@ -46,7 +46,7 @@ update_timings! {
 }
 
 impl Gui {
-    pub fn update_paperclips(&mut self, ui: &mut Ui) {
+    pub fn update_paperclips(&mut self, ui: &mut Ui, time_budget: Duration) {
         macro_rules! update_time {
             ($budget:expr, $( $name:ident($update_timing:expr) $code:block )+ ) => {{
                 let frame_start = Instant::now();
@@ -74,7 +74,7 @@ impl Gui {
         }
 
         update_time!(
-            FRAME_60FPS,
+            time_budget,
 
             main_update(self.update_timings.main) {
                 self.paperclips.main_tick();

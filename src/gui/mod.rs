@@ -61,7 +61,12 @@ impl App for Gui {
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         egui_extras::install_image_loaders(ui.ctx());
 
-        self.update_paperclips(ui);
+        let time_budget = ui.input(|i| i.viewport().monitor_refresh_rate)
+            .map(|refresh_rate| Duration::from_secs_f32(1.0 / refresh_rate))
+            .unwrap_or(FRAME_60FPS)
+            .mul_f64(0.80); // spend max 80% of the time on processing game ticks
+
+        self.update_paperclips(ui, time_budget);
 
         Panel::top("console").show(ui, |ui| {
             // #consoleDiv
