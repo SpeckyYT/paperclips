@@ -223,7 +223,7 @@ impl PaperClips {
 
     /// Should run once every 2500ms
     pub fn update_stocks_tick(&mut self) {
-        self.investments.sell_delay += 1;
+        self.investments.sell_delay = self.investments.sell_delay.saturating_add(1);
         if self.human_flag && !self.investments.stocks.is_empty() {
             if self.investments.sell_delay >= 5 && self.rng.random_bool_no_best(0.3) {
                 self.sell_stock();

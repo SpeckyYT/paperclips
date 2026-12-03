@@ -64,6 +64,13 @@ impl Stock {
     }
 }
 
+// soft max is 46-50 (anything higher than that doesn't make sense, since `stock_gain_threshold` will be above 1.0)
+pub type InvestLevel = u8;
+// max is 348060261 = floor(255^e*100)
+pub type InvestUpgradeCost = u32;
+// soft max is 5
+pub type SellDelay = u8;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Investments {
     pub stocks: VecDeque<Stock>,
@@ -73,22 +80,24 @@ pub struct Investments {
     // REMOVED for the reason above.
     // pub portfolio_size: usize,
 
-    /// # stockID
-    pub stock_index: usize,
+    // # stockID
+    // it doesn't do anything
+    // pub stock_index: usize,
 
     // var secTotal = 0;
     // var sellDelay = 0;
 
     /// # riskiness
     pub riskiness: Riskiness,
-    /// # maxPort
-    pub max_port: usize,
+    // # maxPort
+    // it doesn't needed to be variable. got replaced with MAX_STOCKS
+    // pub max_port: usize,
 
     // var m = 0;
     /// # investLevel
-    pub invest_level: u32,
+    pub invest_level: InvestLevel,
     /// # investUpgradeCost
-    pub invest_upgrade_cost: Float,
+    pub invest_upgrade_cost: InvestUpgradeCost,
 
     /// # stockGainThreshold
     pub stock_gain_threshold: Float,
@@ -104,7 +113,7 @@ pub struct Investments {
     // pub port_total: Float,
 
     /// # sellDelay
-    pub sell_delay: u32,
+    pub sell_delay: SellDelay,
 
     // var stockReportCounter = 0;
 
@@ -116,12 +125,10 @@ impl Default for Investments {
     fn default() -> Self {
         Self {
             stocks: VecDeque::with_capacity(5),
-            stock_index: 0,
             riskiness: Riskiness::Medium,
-            max_port: MAX_STOCKS,
             invest_level: 0,
-            invest_upgrade_cost: 100.0,
-            stock_gain_threshold: 0.5,
+            invest_upgrade_cost: 100,
+            stock_gain_threshold: 0.50,
             bankroll: 0.0,
             ledger: 0.0,
             sell_delay: 0,
@@ -145,10 +152,10 @@ impl PaperClips {
     pub fn invest_upgrade(&mut self) {
         let Investments { invest_level, stock_gain_threshold, invest_upgrade_cost, .. } = &mut self.investments;
 
-        self.strategy.yomi -= *invest_upgrade_cost;
-        *invest_level += 1;
+        self.strategy.yomi -= *invest_upgrade_cost as Float;
+        *invest_level = invest_level.saturating_add(1);
         *stock_gain_threshold += 0.01;
-        *invest_upgrade_cost = (((*invest_level + 1) as Float).powf(f64::consts::E as Float) * 100.0).floor();
+        *invest_upgrade_cost = ((invest_level.saturating_add(1) as Float).powf(f64::consts::E as Float) * 100.0).floor() as InvestUpgradeCost;
 
         self.console.push(format!("Investment engine upgraded, expected profit/loss ratio now {stock_gain_threshold:.2?}"));
     }
@@ -170,7 +177,7 @@ impl PaperClips {
     }
     pub fn stock_shop(&mut self) {
         let port_total = self.investments.port_total();
-        let Investments { stocks, bankroll, riskiness, max_port, .. } = &mut self.investments;
+        let Investments { stocks, bankroll, riskiness, .. } = &mut self.investments;
         
         let budget = (port_total / riskiness.value() as Float).ceil();
         let r = (11 - riskiness.value()) as Float;
@@ -183,13 +190,12 @@ impl PaperClips {
             (false, _, _) => budget,
         };
 
-        if stocks.len() < *max_port && *bankroll >= 5.0 && budget >= 1.0 && *bankroll - budget >= reserves && self.rng.random_bool_no_best(0.25) {
+        if stocks.len() < MAX_STOCKS && *bankroll >= 5.0 && budget >= 1.0 && *bankroll - budget >= reserves && self.rng.random_bool_no_best(0.25) {
             self.create_stock(budget);
         }
     }
     pub fn create_stock(&mut self, money: Float) {
-        let Investments { stocks, stock_index, bankroll, .. } = &mut self.investments;
-        *stock_index += 1;
+        let Investments { stocks, bankroll, .. } = &mut self.investments;
 
         let roll = self.rng.random_float(true);
         let max_price: Float = match roll {

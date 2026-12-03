@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::Console, end::Dismantle, investments::Riskiness, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::Console, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -360,7 +360,7 @@ impl Gui {
                         }
                     })
                     .body(|mut body| {
-                        let to_fill = pc.investments.max_port - pc.investments.stocks.len();
+                        let to_fill = MAX_STOCKS - pc.investments.stocks.len();
                         for stock in &pc.investments.stocks {
                             body.row(15.0, |mut row| {
                                 row.col(|ui| { ui.label(&*stock.symbol); });
@@ -371,14 +371,14 @@ impl Gui {
                             });
                         }
                         body.rows(15.0, to_fill, |mut row| {
-                            for _ in 0..pc.investments.max_port {
+                            for _ in 0..MAX_STOCKS {
                                 row.col(|_| {});
                             }
                         });
                     });
             });
             ui.horizontal(|ui| {
-                ui.add_enabled_ui(pc.strategy.yomi >= pc.investments.invest_upgrade_cost, |ui| {
+                ui.add_enabled_ui(pc.strategy.yomi >= pc.investments.invest_upgrade_cost as Float, |ui| {
                     if ui.button("Upgrade Investment Engine").clicked() {
                         pc.invest_upgrade();
                     }

@@ -7,6 +7,8 @@ pub const QOPS_FADE_TIME: Duration = Duration::from_secs(10);
 
 // max is 60000
 pub type QChipCost = u16;
+// max is 10
+pub type QChipsActivated = u8;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct QChips {
@@ -15,7 +17,7 @@ pub struct QChips {
     /// # qChips
     pub chips: [Float; 10],
     /// Doesn't exist in the original code, but it's part of the `qChips`.
-    pub activated: u8,
+    pub activated: QChipsActivated,
     /// # qFade
     #[serde(skip, default = "default_fade")]
     pub fade: Instant,
