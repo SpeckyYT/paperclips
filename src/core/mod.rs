@@ -125,7 +125,7 @@ impl PaperClips {
 
         // WireBuyer
         let wire_buyer_enabled = self.human_flag && self.wire.buyer_flag && self.wire.buyer_status;
-        let running_out_of_clips = self.wire.count <= 1.0 || self.wire.count - self.business.clip_rate * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
+        let running_out_of_clips = self.wire.count < 1.0 || self.wire.count as Float - self.business.clip_rate * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
         if wire_buyer_enabled && running_out_of_clips {
             self.buy_wire();
         }

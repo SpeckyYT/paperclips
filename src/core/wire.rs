@@ -13,9 +13,10 @@ pub struct Wire {
     /// # wireCost
     pub cost: Float,
     /// # wire
-    pub count: Float,
+    pub count: Float, // has to be Float, since in space stage it can become a really big number
     /// # wireSupply
-    pub supply: Float,
+    /// Maximum is `1000 * 1.5 * 1.75 * 2 * 3 * 11 = 173250` i.e. 17.4 bits
+    pub supply: u32,
     /// # wirePurchase
     pub purchase: u64,
     /// # wireBuyerFlag
@@ -36,7 +37,7 @@ impl Default for Wire {
             price_counter: 0,
             cost: 20.0,
             count: 1000.0,
-            supply: 1000.0,
+            supply: 1000,
             purchase: 0,
             buyer_flag: false,
             buyer_status: true,
@@ -73,7 +74,7 @@ impl PaperClips {
     pub fn buy_wire(&mut self) {
         if self.business.funds >= self.wire.cost {
             self.wire.price_timer = 0;
-            self.wire.count += self.wire.supply;
+            self.wire.count += self.wire.supply as Float;
             self.business.funds -= self.wire.cost;
             self.wire.purchase += 1;
             self.wire.base_price += 0.05;

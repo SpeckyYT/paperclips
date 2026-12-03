@@ -79,9 +79,6 @@ impl PaperClips {
     }
 }
 
-pub fn trigger_false(_: &PaperClips) -> bool { false }
-pub fn effect_noop(_: &mut PaperClips) {}
-
 #[derive(Debug, Clone, Copy)]
 pub enum Body {
     Static(&'static str),
@@ -187,7 +184,7 @@ projects! {
         cost: ("(1 Trust)", |pc| req_trust(-100)(pc)),
         effect: |pc| {
             pc.computational.trust -= 1;
-            pc.wire.count += pc.wire.supply;
+            pc.wire.count += pc.wire.supply as Float;
             *pc.projects.status_mut(PROJECT_2) = ProjectStatus::Locked;
             pc.console.push("Budget overage approved, 1 spool of wire requisitioned from HQ");
         },
@@ -243,40 +240,44 @@ projects! {
         cost: ("(1,750 ops)", |pc| req_operations(1750.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 1750.0;
-            pc.wire.supply *= 1.5;
+            // supply *= 1.5
+            pc.wire.supply *= 3;
+            pc.wire.supply /= 2;
             pc.console.push(format!("Wire extrusion technique improved, {} supply from every spool", pc.wire.supply));
         },
     }
     PROJECT_8 {
         title: "Optimized Wire Extrusion",
         description: "75% more wire supply from every spool",
-        trigger: |pc| pc.wire.supply >= 1500.0,
+        trigger: |pc| pc.wire.supply >= 1500,
         cost: ("(3,500 ops)", |pc| req_operations(3500.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 3500.0;
-            pc.wire.supply *= 1.75;
+            // supply *= 1.75
+            pc.wire.supply *= 7;
+            pc.wire.supply /= 4;
             pc.console.push(format!("Wire extrusion technique optimized, {} supply from every spool", pc.wire.supply));
         },
     }
     PROJECT_9 {
         title: "Microlattice Shapecasting",
         description: "100% more wire supply from every spool",
-        trigger: |pc| pc.wire.supply >= 2600.0,
+        trigger: |pc| pc.wire.supply >= 2600,
         cost: ("(7,500 ops)", |pc| req_operations(7500.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 7500.0;
-            pc.wire.supply *= 2.0;
+            pc.wire.supply *= 2;
             pc.console.push(format!("Using microlattice shapecasting techniques we now get {} supply from every spool", pc.wire.supply));
         },
     }
     PROJECT_10 {
         title: "Spectral Froth Annealment",
         description: "200% more wire supply from every spool",
-        trigger: |pc| pc.wire.supply >= 5000.0,
+        trigger: |pc| pc.wire.supply >= 5000,
         cost: ("(12,000 ops)", |pc| req_operations(12000.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 12000.0;
-            pc.wire.supply *= 3.0;
+            pc.wire.supply *= 3;
             pc.console.push(format!("Using spectral froth annealment we now get {} supply from every spool", pc.wire.supply));
         },
     }
@@ -287,7 +288,7 @@ projects! {
         cost: ("(15,000 ops)", |pc| req_operations(15000.0)(pc)),
         effect: |pc| {
             pc.computational.standard_ops -= 15000.0;
-            pc.wire.supply *= 11.0;
+            pc.wire.supply *= 11;
             pc.console.push(format!("Using quantum foam annealment we now get {} supply from every spool", pc.wire.supply));
         },
     }
