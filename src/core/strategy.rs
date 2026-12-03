@@ -142,6 +142,14 @@ pub enum Side {
 
 // max is 16000
 pub type TourneyCost = u16;
+// soft max is 300
+pub type ResultsTimer = u16;
+// max is 64 (8 * 8)
+pub type CurrentRound = u8;
+// max is 10
+pub type RoundCounter = u8;
+// max is 2
+pub type YomiBoost = u8;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Strategy {
@@ -153,7 +161,7 @@ pub struct Strategy {
     pub strats: ArrayVec<(&'static Strat, u16), STRAT_COUNT>,
 
     pub yomi: Float,
-    pub yomi_boost: Float,
+    pub yomi_boost: YomiBoost,
 
     pub tourney_cost: TourneyCost,
     pub tourney_report_display: TourneyDisplay,
@@ -164,9 +172,9 @@ pub struct Strategy {
     // var stratCounter = 0;
     // var roundNum = 0;
     // var rounds = 0;
-    pub current_round: u8,
+    pub current_round: CurrentRound,
     /// # rCounter
-    pub round_counter: u8,
+    pub round_counter: RoundCounter,
     pub tourney_in_prog: bool,
     // var winnerPtr = 0;
     // var placeScore = 0;
@@ -184,7 +192,7 @@ pub struct Strategy {
     // var allStrats = [];
     // var strats = [];
 
-    pub results_timer: u16,
+    pub results_timer: ResultsTimer,
     // var results = [];
     pub results_flag: bool,
 
@@ -214,7 +222,7 @@ impl Default for Strategy {
             round_counter: 10,
             tourney_in_prog: false,
             pick: &RANDOM,
-            yomi_boost: 1.0,
+            yomi_boost: 1,
             auto_tourney_flag: false,
             auto_tourney_status: true,
             round_timer: Ticks::MAX,
@@ -384,7 +392,7 @@ impl PaperClips {
         let (picked_strat, picked_score) = self.strategy.picked_strat();
 
         self.strategy.tourney_report(TourneyDisplay::Results(true));
-        let yomi_increse = picked_score as Float * self.strategy.yomi_boost * beat_boost as Float;
+        let yomi_increse = picked_score as Float * self.strategy.yomi_boost as Float * beat_boost as Float;
         self.strategy.yomi += yomi_increse;
 
         if self.milestone_flag < 15 {

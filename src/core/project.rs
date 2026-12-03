@@ -918,7 +918,7 @@ projects! {
         cost: ("(25,000 creat)", |pc| req_creativity(25000.0)(pc)),
         effect: |pc| {
             pc.computational.creativity -= 25000.0;
-            pc.strategy.yomi_boost = 2.0;
+            pc.strategy.yomi_boost = 2;
             pc.strategy.tourney_cost *= 2; // = 16000.0
             pc.console.push("Yomi production doubled.");
         },
