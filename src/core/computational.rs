@@ -7,6 +7,11 @@ use crate::{core::Float, PaperClips};
 pub const CREATIVITY_THRESHOLD: Float = 400.0;
 pub const MEM_SIZE: u32 = 1000;
 
+const OP_FADE_DELAY: OpFadeTimer = 800;
+
+// soft max is 800 (OP_FADE_DELAY)
+pub type OpFadeTimer = u16;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Computational {
     pub comp_flag: bool,
@@ -28,9 +33,7 @@ pub struct Computational {
     /// # opFade
     pub op_fade: Float,
     /// # opFadeTimer
-    pub op_fade_timer: u32,
-    /// # opFadeDelay
-    pub op_fade_delay: u32,
+    pub op_fade_timer: OpFadeTimer,
     
     /// # nextTrust
     pub next_trust: Float,
@@ -60,7 +63,6 @@ impl Default for Computational {
             temp_ops: 0.0,
             op_fade: 0.0,
             op_fade_timer: 0,
-            op_fade_delay: 800,
             next_trust: 3000.0,
             fib: [2.0, 3.0],
             creativity_counter: 0,
@@ -74,9 +76,9 @@ impl Default for Computational {
 impl Computational {
     pub fn calculate_operations(&mut self) {
         self.temp_ops = if self.temp_ops > 0.0 {
-            self.op_fade_timer += 1;
+            self.op_fade_timer += self.op_fade_timer.saturating_add(1);
 
-            if self.op_fade_timer > self.op_fade_delay {
+            if self.op_fade_timer > OP_FADE_DELAY {
                 self.op_fade += 3f64.powf(3.5) as Float / 1000.0;
             }
 

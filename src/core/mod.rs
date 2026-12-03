@@ -250,7 +250,7 @@ impl PaperClips {
 
     pub fn button_update(&mut self) {
         if self.strategy.results_flag && self.strategy.auto_tourney_flag && self.strategy.auto_tourney_status {
-            self.strategy.results_timer += 1;
+            self.strategy.results_timer = self.strategy.results_timer.saturating_add(1);
 
             if self.strategy.results_timer >= 300 && self.computational.operations >= self.strategy.tourney_cost as Float {
                 self.new_tourney();

@@ -2,23 +2,31 @@ use serde::{Deserialize, Serialize};
 
 use crate::{core::{Float, PaperClips}, rng::PCRng};
 
+// soft max is 250
+pub type PriceTimer = u8;
+// soft max is 15
+pub type WirePurchase = u8;
+// max is 173250
+pub type WireSupply = u32;
+// is expected to overflow in 907 years with u32, since it updates 1.5% of the times every 100ms (but not guaranteed)
+pub type PriceCounter = u32;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Wire {
     /// # wirePriceTimer
-    pub price_timer: u8,
+    pub price_timer: PriceTimer,
     /// # wireBasePrice
     pub base_price: Float,
     /// # wirePriceCounter
-    pub price_counter: u32,
+    pub price_counter: PriceCounter,
     /// # wireCost
     pub cost: Float,
     /// # wire
     pub count: Float, // has to be Float, since in space stage it can become a really big number
     /// # wireSupply
-    /// Maximum is `1000 * 1.5 * 1.75 * 2 * 3 * 11 = 173250` i.e. 17.4 bits
-    pub supply: u32,
+    pub supply: WireSupply,
     /// # wirePurchase
-    pub purchase: u64,
+    pub purchase: WirePurchase,
     /// # wireBuyerFlag
     /// If the wire buyer is usable
     pub buyer_flag: bool,
@@ -76,7 +84,7 @@ impl PaperClips {
             self.wire.price_timer = 0;
             self.wire.count += self.wire.supply as Float;
             self.business.funds -= self.wire.cost;
-            self.wire.purchase += 1;
+            self.wire.purchase = self.wire.purchase.saturating_add(1);
             self.wire.base_price += 0.05;
             // update wire
             // update funds

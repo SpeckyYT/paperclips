@@ -184,7 +184,7 @@ pub struct Strategy {
     // var allStrats = [];
     // var strats = [];
 
-    pub results_timer: u64,
+    pub results_timer: u16,
     // var results = [];
     pub results_flag: bool,
 
