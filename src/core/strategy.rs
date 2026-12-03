@@ -140,6 +140,9 @@ pub enum Side {
     BB = 4,
 }
 
+// max is 16000
+pub type TourneyCost = u16;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Strategy {
     pub engine_flag: bool,
@@ -152,7 +155,7 @@ pub struct Strategy {
     pub yomi: Float,
     pub yomi_boost: Float,
 
-    pub tourney_cost: Float,
+    pub tourney_cost: TourneyCost,
     pub tourney_report_display: TourneyDisplay,
 
     /// # (hStrat, vStrat)
@@ -204,7 +207,7 @@ impl Default for Strategy {
             strats: ArrayVec::from_iter([(&RANDOM, 0)]),
             yomi: 0.0,
 
-            tourney_cost: 1000.0,
+            tourney_cost: 1000,
             tourney_report_display: TourneyDisplay::RunTournament,
             fight: (&RANDOM, &RANDOM),
             current_round: 0,
@@ -313,7 +316,7 @@ impl PaperClips {
         self.strategy.tourney_in_prog = true;
         self.strategy.current_round = 0;
         self.strategy.reset_strats();
-        self.computational.standard_ops -= self.strategy.tourney_cost;
+        self.computational.standard_ops -= self.strategy.tourney_cost as Float;
         self.strategy.grid.random_self(&mut self.rng);
         self.strategy.disable_run_button = false;
         self.strategy.tourney_report_display = TourneyDisplay::RunTournament;

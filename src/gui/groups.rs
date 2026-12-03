@@ -436,7 +436,7 @@ impl Gui {
 
             ui.label(format!("Yomi: {:.0}", pc.strategy.yomi));
             
-            ui.add_enabled_ui(!pc.strategy.tourney_in_prog && pc.computational.operations >= pc.strategy.tourney_cost, |ui| {
+            ui.add_enabled_ui(!pc.strategy.tourney_in_prog && pc.computational.operations >= pc.strategy.tourney_cost as Float, |ui| {
                 if ui.button("New Tournament").clicked() {
                     pc.new_tourney();
                 }

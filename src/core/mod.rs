@@ -252,7 +252,7 @@ impl PaperClips {
         if self.strategy.results_flag && self.strategy.auto_tourney_flag && self.strategy.auto_tourney_status {
             self.strategy.results_timer += 1;
 
-            if self.strategy.results_timer >= 300 && self.computational.operations >= self.strategy.tourney_cost {
+            if self.strategy.results_timer >= 300 && self.computational.operations >= self.strategy.tourney_cost as Float {
                 self.new_tourney();
                 self.run_tourney();
                 self.strategy.results_timer = 0;

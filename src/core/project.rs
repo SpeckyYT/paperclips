@@ -735,12 +735,12 @@ projects! {
         description: "Converts electromagnetic waves into quantum operations",
         trigger: |pc| pc.projects.is_active(PROJECT_50),
         cost: (
-            |pc| format!("({:.0} ops)", pc.qchips.qchip_cost),
-            |pc| pc.computational.operations >= pc.qchips.qchip_cost,
+            |pc| format!("({} ops)", pc.qchips.cost),
+            |pc| pc.computational.operations >= pc.qchips.cost as Float,
         ),
         effect: |pc| {
-            pc.computational.standard_ops -= pc.qchips.qchip_cost;
-            pc.qchips.qchip_cost += 5000.0;
+            pc.computational.standard_ops -= pc.qchips.cost as Float;
+            pc.qchips.cost += 5000;
             pc.qchips.activated += 1;
             if (pc.qchips.activated as usize) < pc.qchips.chips.len() {
                 *pc.projects.status_mut(PROJECT_51) = Locked;
@@ -756,7 +756,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 15000.0;
             pc.strategy.strats.push((&A100, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("A100 added to strategy pool");
         },
     }
@@ -768,7 +768,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 17500.0;
             pc.strategy.strats.push((&B100, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("B100 added to strategy pool");
         },
     }
@@ -780,7 +780,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 20000.0;
             pc.strategy.strats.push((&GREEDY, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("GREEDY added to strategy pool");
         },
     }
@@ -792,7 +792,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 22500.0;
             pc.strategy.strats.push((&GENEROUS, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("GENEROUS added to strategy pool");
         },
     }
@@ -804,7 +804,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 25000.0;
             pc.strategy.strats.push((&MINIMAX, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("MINIMAX added to strategy pool");
         },
     }
@@ -816,7 +816,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 30000.0;
             pc.strategy.strats.push((&TIT_FOR_TAT, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("TIT FOR TAT added to strategy pool");
         },
     }
@@ -828,7 +828,7 @@ projects! {
         effect: |pc| {
             pc.computational.standard_ops -= 32500.0;
             pc.strategy.strats.push((&BEAT_LAST, 0));
-            pc.strategy.tourney_cost += 1000.0;
+            pc.strategy.tourney_cost += 1000;
             pc.console.push("BEAT LAST added to strategy pool");
         },
     }
@@ -914,12 +914,12 @@ projects! {
     PROJECT_119 {
         title: "Theory of Mind",
         description: "Double the cost of strategy modeling and the amount of Yomi generated",
-        trigger: |pc| pc.strategy.strats.len() >= 8,
+        trigger: |pc| pc.projects.is_active(PROJECT_66),
         cost: ("(25,000 creat)", |pc| req_creativity(25000.0)(pc)),
         effect: |pc| {
             pc.computational.creativity -= 25000.0;
             pc.strategy.yomi_boost = 2.0;
-            pc.strategy.tourney_cost = 16000.0;
+            pc.strategy.tourney_cost *= 2; // = 16000.0
             pc.console.push("Yomi production doubled.");
         },
     }

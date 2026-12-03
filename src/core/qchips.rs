@@ -5,6 +5,9 @@ use crate::{core::{Float, PaperClips}, util::ticks_to_secs_float};
 
 pub const QOPS_FADE_TIME: Duration = Duration::from_secs(10);
 
+// max is 60000
+pub type QChipCost = u16;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct QChips {
     /// # qFlag
@@ -19,7 +22,7 @@ pub struct QChips {
     /// # #qCompDisplay
     pub qops: Option<Float>,
     /// # qChipCost
-    pub qchip_cost: Float,
+    pub cost: QChipCost,
 }
 
 fn default_fade() -> Instant {
@@ -32,9 +35,9 @@ impl Default for QChips {
             q_flag: false,
             chips: [0.0; 10],
             activated: 0,
-            fade: Instant::now() - QOPS_FADE_TIME,
+            fade: default_fade(),
             qops: None,
-            qchip_cost: 10000.0,
+            cost: 10000,
         }
     }
 }
