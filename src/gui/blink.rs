@@ -16,7 +16,7 @@ impl Gui {
     pub fn long_blink(&mut self, ui: &mut Ui, start: Instant) -> bool {
         let time = start.elapsed().as_millis();
 
-        let step = time / LONG_BLINK_INTERVAL;
+        let step = time / LONG_BLINK_INTERVAL as u128;
 
         let enabled = step.is_multiple_of(2);
         if enabled { return false }

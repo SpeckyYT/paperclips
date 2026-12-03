@@ -121,7 +121,7 @@ pub fn number_cruncher(number: Float, decimals: Option<u8>) -> String {
 
 #[inline]
 pub const fn ticks(duration: Duration, hertz: Duration) -> Ticks {
-    duration.as_nanos().div_ceil(hertz.as_nanos())
+    duration.as_nanos().div_ceil(hertz.as_nanos()) as Ticks
 }
 
 #[inline]
@@ -135,8 +135,8 @@ const MAX_BLINK_DURATION: Ticks = BLINK_INTERVAL * 12;
 /// Returns if the element should be enabled/normal
 pub fn blink(instant: Instant) -> bool {
     let millis = instant.elapsed().as_millis();
-    if millis > MAX_BLINK_DURATION {
+    if millis > MAX_BLINK_DURATION.into() {
         return true
     }
-    millis / BLINK_INTERVAL % 2 == 1
+    millis / BLINK_INTERVAL as u128 % 2 == 1
 }

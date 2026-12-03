@@ -7,7 +7,8 @@ use crate::{artifact::Artifacts, business::Business, combat::Combat, core::{comp
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
-pub type Ticks = u128;
+// `2^64 * 10ms = 5.846 * 10^9 years`, no need to use bigger sizes
+pub type Ticks = u64;
 
 pub mod business;
 pub mod console;
@@ -32,7 +33,7 @@ const WIRE_BUYER_CLIP_RATE_MULTIPLIER: f64 = 0.015; // 1 second / 100 ticks + 5%
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaperClips {
-    pub ticks: u128,
+    pub ticks: Ticks,
 
     pub milestone_flag: u8, // TODO: enum maybe?
     pub human_flag: bool,
