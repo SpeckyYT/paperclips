@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::Console, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -658,8 +658,8 @@ impl Gui {
 
         let pc = &mut self.paperclips;
 
-        let Console { max_messages, messages } = &pc.console;
-        let to_fill = *max_messages - messages.len();
+        let Console { messages } = &pc.console;
+        let to_fill = MAX_MESSAGES_SIZE - messages.len();
 
         // TODO: make this into a black background
         for _ in 0..to_fill {
