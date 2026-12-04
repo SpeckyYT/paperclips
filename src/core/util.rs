@@ -1,6 +1,6 @@
 use std::{fmt::Display, time::{Duration, Instant}};
 
-use crate::{PaperClips, Ticks, core::Float};
+use crate::{PaperClips, Ticks, business::Clips, core::Float};
 
 pub fn floor_to(number: Float, power_of_ten: i32) -> Float {
     let factor = 10f64.powi(power_of_ten) as Float;
@@ -70,7 +70,7 @@ pub const fn powf(mut base: Float, mut exp: u32) -> Float {
     result
 }
 
-pub fn number_cruncher(number: Float, decimals: Option<u8>) -> String {
+pub fn number_cruncher(number: Clips, decimals: Option<u8>) -> String {
     let mut number = number; 
     let mut precision = decimals.unwrap_or(2);
 
@@ -78,13 +78,13 @@ pub fn number_cruncher(number: Float, decimals: Option<u8>) -> String {
         ($($exp:literal => $name:literal)*) => {
             'a: {
                 $(
-                    let threshold = powf(10.0, $exp);
+                    let threshold = Clips::new(10).pow($exp);
                     if number > threshold {
                         number /= threshold;
                         break 'a $name; 
                     }
                 )*
-                if number < 1000.0 {
+                if number < Clips::new(1000) {
                     precision = 0;
                 }
                 ""
@@ -135,7 +135,7 @@ const MAX_BLINK_DURATION: Ticks = BLINK_INTERVAL * 12;
 /// Returns if the element should be enabled/normal
 pub fn blink(instant: Instant) -> bool {
     let millis = instant.elapsed().as_millis();
-    if millis > MAX_BLINK_DURATION.into() {
+    if millis > MAX_BLINK_DURATION as u128 {
         return true
     }
     millis / BLINK_INTERVAL as u128 % 2 == 1

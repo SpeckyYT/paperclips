@@ -130,7 +130,7 @@ impl Computational {
 
 impl PaperClips {
     pub fn calculate_trust(&mut self) {
-        if self.business.clips >= self.computational.next_trust {
+        if Float::from(self.business.clips) >= self.computational.next_trust {
             self.computational.trust += 1;
             self.console.push("Production target met: TRUST INCREASED, additional processor/memory capacity granted");
             let fib_next = self.computational.fib.iter().sum::<Float>();

@@ -1,12 +1,16 @@
 use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Id, Modal, Ui};
-use crate::{Float, PaperClips, combat::THRENODY_START, computational::MEM_SIZE, end::Dismantle, space::PROBE_COST, strategy::strategies::*, util::powf};
+use ethnum::AsU256;
+use crate::{Float, PaperClips, business::Clips, combat::THRENODY_START, computational::MEM_SIZE, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
 
 pub const DRIFT_KING_MESSAGE_COST: Float = 1.0;
+
+pub const FIVE_OCTILLION_CLIPS: Clips = Clips::new(10u128.pow(27) * 5);
+pub const FIFTY_NONILLION_CLIPS: Clips = Clips::new(10u128.pow(30) * 50);
 
 pub type ProjectsVec = ArrayVec<(Instant, &'static Project), PROJECTS_COUNT>;
 
@@ -180,11 +184,11 @@ projects! {
         trigger: |pc|
             pc.investments.port_total() < pc.wire.cost &&
             pc.business.funds < pc.wire.cost &&
-            pc.wire.count < 1.0 && pc.business.unsold_clips < 1.0,
+            pc.wire.count == Clips::new(1) && pc.business.unsold_clips == Clips::new(0),
         cost: ("(1 Trust)", |pc| req_trust(-100)(pc)),
         effect: |pc| {
             pc.computational.trust -= 1;
-            pc.wire.count += pc.wire.supply as Float;
+            pc.wire.count += pc.wire.supply.as_u256();
             *pc.projects.status_mut(PROJECT_2) = ProjectStatus::Locked;
             pc.console.push("Budget overage approved, 1 spool of wire requisitioned from HQ");
         },
@@ -667,7 +671,7 @@ projects! {
     PROJECT_40 {
         title: "A Token of Goodwill...",
         description: "A small gift to the supervisors. (+1 Trust)",
-        trigger: |pc| pc.human_flag && (85..100).contains(&pc.computational.trust) && pc.business.clips >= 101000000.0,
+        trigger: |pc| pc.human_flag && (85..100).contains(&pc.computational.trust) && pc.business.clips >= Clips::new(101000000),
         cost: ("($500,000)", |pc| req_funds(500000.0)(pc)),
         effect: |pc| {
             pc.business.funds -= 500000.0;
@@ -696,15 +700,15 @@ projects! {
     PROJECT_46 {
         title: "Space Exploration",
         description: "Dismantle terrestrial facilities, and expand throughout the universe",
-        trigger: |pc| !pc.human_flag && pc.space.available_matter <= 0.0,
+        trigger: |pc| !pc.human_flag && pc.space.available_matter == Clips::new(0),
         cost: (
             "(120,000 ops, 10,000,000 MW-seconds, 5 oct clips)",
-            |pc| pc.computational.operations >= 120000.0 && pc.factory.stored_power >= 10000000.0 && pc.business.unused_clips >= powf(10.0, 27) * 5.0,
+            |pc| pc.computational.operations >= 120000.0 && pc.factory.stored_power >= 10000000.0 && pc.business.unused_clips >= FIVE_OCTILLION_CLIPS,
         ),
         effect: |pc| {
             pc.computational.standard_ops -= 120000.0;
             pc.factory.stored_power -= 10000000.0;
-            pc.business.unused_clips -= powf(10.0, 27) * 5.0;
+            pc.business.unused_clips -= FIVE_OCTILLION_CLIPS;
 
             pc.space.boredom_level = 0.0;
             pc.space.space_flag = true;
@@ -858,9 +862,9 @@ projects! {
         title: "Self-correcting Supply Chain",
         description: "Each factory added to the network increases every factory's output 1,000x",
         trigger: |pc| pc.factory.factory_level >= 50.0,
-        cost: ("(1 sextillion clips)", |pc| pc.business.unused_clips >= 1000000000000000000000.0),
+        cost: ("(1 sextillion clips)", |pc| pc.business.unused_clips >= Clips::new(1000000000000000000000)),
         effect: |pc| {
-            pc.business.unused_clips -= 1000000000000000000000.0;
+            pc.business.unused_clips -= Clips::new(1000000000000000000000);
             pc.factory.factory_boost = 1000.0;
             pc.console.push("Self-correcting factories online. Each factory added to the network increases every factory's output 1,000x.");
         },
@@ -1025,12 +1029,12 @@ projects! {
         trigger: |pc| pc.projects.is_active(PROJECT_121),
         cost: (
             "(250,000 ops, 125,000 creat, 50 nonillion clips)",
-            |pc| req_operations(250000.0)(pc) && req_creativity(125000.0)(pc) && pc.business.unused_clips >= powf(10.0, 30) * 50.0,
+            |pc| req_operations(250000.0)(pc) && req_creativity(125000.0)(pc) && pc.business.unused_clips >= FIFTY_NONILLION_CLIPS,
         ),
         effect: |pc| {
             pc.computational.standard_ops -= 250000.0;
             pc.computational.creativity -= 125000.0;
-            pc.business.unused_clips -= powf(10.0, 30) * 50.0;
+            pc.business.unused_clips -= FIFTY_NONILLION_CLIPS;
             pc.combat.honor += 50000;
             pc.console.push("A great building must begin with the unmeasurable, must go through measurable means when it is being designed and in the end must be unmeasurable.");
         },
@@ -1071,7 +1075,7 @@ projects! {
         cost: ("(10 MEM)", |pc| pc.computational.memory >= 10),
         effect: |pc| {
             pc.computational.memory -= 10;
-            pc.business.unused_clips += powf(10.0, 18) * 10000.0;
+            pc.business.unused_clips += Clips::new(10u128.pow(18) * 10000);
             pc.console.push("release the øøøøø release");
         },
     }
@@ -1192,8 +1196,8 @@ projects! {
             pc.end.dismantle = Dismantle::Probes;
             pc.space.probe_count = 0.0;
             pc.end.timer1 = 0;
-            pc.business.clips += 100.0;
-            pc.business.unused_clips += 100.0;
+            pc.business.clips += 100;
+            pc.business.unused_clips += 100;
             pc.console.push("Dismantling probe facilities");
         },
     }
@@ -1207,8 +1211,8 @@ projects! {
             pc.end.dismantle = Dismantle::Swarm;
             pc.factory.harvester_level = 0.0;
             pc.factory.wire_drone_level = 0.0;
-            pc.business.clips += 100.0;
-            pc.business.unused_clips += 100.0;
+            pc.business.clips += 100;
+            pc.business.unused_clips += 100;
             pc.console.push("Dismantling the swarm");
         },
     }
@@ -1221,8 +1225,8 @@ projects! {
             pc.computational.standard_ops -= 100000.0;
             pc.end.dismantle = Dismantle::Factories;
             pc.factory.factory_level = 0.0;
-            pc.business.clips += 15.0;
-            pc.business.unused_clips += 15.0;
+            pc.business.clips += 15;
+            pc.business.unused_clips += 15;
             pc.console.push("Dismantling factories");
         },
     }
@@ -1235,7 +1239,7 @@ projects! {
             pc.computational.standard_ops -= 100000.0;
             pc.strategy.auto_tourney_flag = false;
             pc.end.dismantle = Dismantle::Strategy;
-            pc.wire.count += 50.0;
+            pc.wire.count += Clips::new(50);
             pc.console.push("Dismantling strategy engine");
         },
     }
@@ -1261,7 +1265,7 @@ projects! {
             pc.computational.creativity_flag = false;
             pc.end.dismantle = Dismantle::Processors;
             pc.computational.processors = 0;
-            pc.wire.count += 20.0;
+            pc.wire.count += Clips::new(20);
             pc.console.push("Dismantling processors");
         },
     }
@@ -1274,7 +1278,7 @@ projects! {
             pc.end.dismantle = Dismantle::Memory;
             pc.computational.standard_ops = 0.0;
             pc.computational.memory = 0;
-            pc.wire.count += 20.0;
+            pc.wire.count += Clips::new(20);
             pc.console.push("Dismantling memory");
         },
     }

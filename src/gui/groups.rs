@@ -2,7 +2,8 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use ethnum::AsU256;
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -14,9 +15,9 @@ pub mod cheat;
 impl Gui {
     pub fn draw_make_paperclip(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
-        ui.add_enabled_ui(pc.wire.count >= 1.0, |ui| {
+        ui.add_enabled_ui(pc.wire.count >= Clips::new(1), |ui| {
             if ui.button("Make Paperclip").clicked() {
-                pc.clip_click(1.0);
+                pc.clip_click(1.as_u256());
             }
         });
     }
@@ -473,7 +474,7 @@ impl Gui {
             ui.horizontal(|ui| {
                 ui.add_enabled_ui(
                     pc.factory.factory_flag
-                        && pc.business.unused_clips >= pc.factory.factory_cost,
+                        && pc.business.unused_clips >= pc.factory.factory_cost.as_u256(),
                     |ui| {
                         if ui.button("Clip Factory").clicked() {
                             pc.make_factory();
@@ -487,12 +488,12 @@ impl Gui {
                 if resp.clicked() {
                     pc.factory_reboot();
                 }
-                resp.on_hover_text(number_cruncher(pc.factory.factory_level, Some(1)));
+                resp.on_hover_text(number_cruncher(pc.factory.factory_level.as_u256(), Some(1)));
             }
             ui.add_space(10.0);
             ui.label(format!(
                 "Cost: {} clips",
-                number_cruncher(pc.factory.factory_cost, Some(1))
+                number_cruncher(pc.factory.factory_cost.as_u256(), Some(1))
             ));
             ui.add_space(10.0);
             ui.label(format!("Wire: {} inches", pc.wire.count));
@@ -533,7 +534,7 @@ impl Gui {
         ui.horizontal(|ui| {
             ui.add_enabled_ui(
                 pc.factory.harvester_flag
-                    && pc.business.unused_clips >= pc.factory.harvester_cost,
+                    && pc.business.unused_clips >= pc.factory.harvester_cost.as_u256(),
                 |ui| {
                     if ui.button("Harvester Drone").clicked() {
                         pc.make_harvester(1);
@@ -546,7 +547,7 @@ impl Gui {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
                 ui.add_enabled_ui(
                     pc.factory.harvester_flag
-                        && pc.business.unused_clips >= pc.factory.harvester_cost * amount as Float,
+                        && pc.business.unused_clips >= (pc.factory.harvester_cost * amount as Float).as_u256(),
                     |ui| {
                         if ui.button(title).clicked() {
                             pc.make_harvester(amount);
@@ -561,14 +562,14 @@ impl Gui {
             if resp.clicked() {
                 pc.harvester_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.harvester_level, None));
+            resp.on_hover_text(number_cruncher(pc.factory.harvester_level.as_u256(), None));
         }
 
         ui.add_space(10.0);
 
         ui.label(format!(
             "Cost: {} clips",
-            number_cruncher(pc.factory.harvester_cost, Some(1))
+            number_cruncher(pc.factory.harvester_cost.as_u256(), Some(1))
         ));
     }
 
@@ -579,7 +580,7 @@ impl Gui {
         ui.horizontal(|ui| {
             ui.add_enabled_ui(
                 pc.factory.wire_drone_flag
-                    && pc.business.unused_clips >= pc.factory.wire_drone_cost,
+                    && pc.business.unused_clips >= pc.factory.wire_drone_cost.as_u256(),
                 |ui| {
                     if ui.button("Wire Drone").clicked() {
                         pc.make_wire_drone(1);
@@ -592,7 +593,7 @@ impl Gui {
             for (title, amount) in [("+10", 10), ("+100", 100), ("+1k", 1000)] {
                 ui.add_enabled_ui(
                     pc.factory.wire_drone_flag
-                        && pc.business.unused_clips >= pc.factory.wire_drone_cost * amount as Float,
+                        && pc.business.unused_clips >= (pc.factory.wire_drone_cost * amount as Float).as_u256(),
                     |ui| {
                         if ui.button(title).clicked() {
                             pc.make_wire_drone(amount);
@@ -607,14 +608,14 @@ impl Gui {
             if resp.clicked() {
                 pc.wire_drone_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level, None));
+            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level.as_u256(), None));
         }
 
         ui.add_space(10.0);
 
         ui.label(format!(
             "Cost: {} clips",
-            number_cruncher(pc.factory.wire_drone_cost, Some(1))
+            number_cruncher(pc.factory.wire_drone_cost.as_u256(), Some(1))
         ));
     }
 

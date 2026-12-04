@@ -1,6 +1,7 @@
+use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{core::{Float, PaperClips}, rng::PCRng};
+use crate::{business::Clips, core::{Float, PaperClips}, rng::PCRng};
 
 // soft max is 250
 pub type PriceTimer = u8;
@@ -22,7 +23,7 @@ pub struct Wire {
     /// # wireCost
     pub cost: Float,
     /// # wire
-    pub count: Float, // has to be Float, since in space stage it can become a really big number
+    pub count: Clips,
     /// # wireSupply
     pub supply: WireSupply,
     /// # wirePurchase
@@ -44,7 +45,7 @@ impl Default for Wire {
             base_price: 20.0,
             price_counter: 0,
             cost: 20.0,
-            count: 1000.0,
+            count: Clips::new(1000),
             supply: 1000,
             purchase: 0,
             buyer_flag: false,
@@ -82,7 +83,7 @@ impl PaperClips {
     pub fn buy_wire(&mut self) {
         if self.business.funds >= self.wire.cost {
             self.wire.price_timer = 0;
-            self.wire.count += self.wire.supply as Float;
+            self.wire.count += self.wire.supply.as_u256();
             self.business.funds -= self.wire.cost;
             self.wire.purchase = self.wire.purchase.saturating_add(1);
             self.wire.base_price += 0.05;

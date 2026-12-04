@@ -143,7 +143,7 @@ fn ensure_save_slot_exists(
 #[cfg(test)]
 mod tests {
     use paperclips::{
-        Float, PaperClips, Ticks, artifact::{ARTIFACT_22, ARTIFACT_32, ArtifactStatus}, project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat},
+        PaperClips, Ticks, artifact::{ARTIFACT_22, ARTIFACT_32, ArtifactStatus}, business::Clips, project::{PROJECT_2, ProjectStatus}, strategy::strategies::{A100, Strat},
     };
 
 use crate::save::SaveFile;
@@ -151,7 +151,7 @@ use crate::save::SaveFile;
     #[test]
     fn game_state_round_trips_and_restores_buyable_projects() {
         const TICKS: Ticks = 1234;
-        const CLIPS: Float = 5678.0;
+        const CLIPS: Clips = Clips::new(5678);
         const STRATEGY: Strat = A100;
 
         let mut game = PaperClips::default();

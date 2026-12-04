@@ -77,7 +77,7 @@ impl App for Gui {
 
         // #topDiv
         CentralPanel::default().show(ui, |ui| {
-            let resp = ui.heading(format!("Paperclips: {}", self.paperclips.business.clips.round()))
+            let resp = ui.heading(format!("Paperclips: {}", self.paperclips.business.clips))
                 .on_hover_text(number_cruncher(self.paperclips.business.clips, Some(1)));
 
             self.paperclips_button_secret(resp);

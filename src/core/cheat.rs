@@ -1,8 +1,8 @@
-use crate::{Float, PaperClips};
+use crate::{PaperClips, business::Clips};
 
 impl PaperClips {
     pub fn cheat_clips(&mut self) {
-        const ADDED_CLIPS: Float = 100000000.0;
+        const ADDED_CLIPS: Clips = Clips::new(100000000);
         self.business.clips += ADDED_CLIPS;
         self.business.unused_clips += ADDED_CLIPS;
         self.console.push("you just cheated");
@@ -42,7 +42,7 @@ impl PaperClips {
     // pub fn set_b(&mut self) {}
 
     pub fn zero_matter(&mut self) {
-        self.space.available_matter = 0.0;
+        self.space.available_matter = Clips::new(0);
         self.console.push("you just cheated");
     }
 }

@@ -4,9 +4,7 @@ use std::{
 };
 
 use paperclips::{
-    PaperClips,
-    investments::{MAX_STOCKS, Riskiness, Stock},
-    space::TOTAL_MATTER,
+    PaperClips, business::Clips, investments::{MAX_STOCKS, Riskiness, Stock}, space::TOTAL_MATTER,
 };
 
 const WARMUP: Duration = Duration::from_millis(500);
@@ -39,10 +37,10 @@ fn configured_game(space_stage: bool) -> PaperClips {
     game.wire.buyer_flag = true;
     game.wire.buyer_status = true;
     game.business.funds = 1_000_000.0;
-    game.business.clips = 1_000_000.0;
-    game.business.unsold_clips = 1_000_000.0;
-    game.business.unused_clips = 1_000_000.0;
-    game.business.clip_rate = 100.0;
+    game.business.clips = Clips::new(1_000_000);
+    game.business.unsold_clips = Clips::new(1_000_000);
+    game.business.unused_clips = Clips::new(1_000_000);
+    game.business.clip_rate = Clips::new(100);
 
     game.factory.swarm_flag = true;
     game.factory.swarm_slider = 100.0;

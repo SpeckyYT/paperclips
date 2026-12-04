@@ -1,8 +1,9 @@
 use std::{f64::consts::E, mem::take};
 
+use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, project::PROJECT_130};
+use crate::{Float, PaperClips, business::Clips, project::PROJECT_130};
 
 pub const FACTORY_COST: Float = 100000000.0;
 pub const HARVESTER_COST: Float = 1000000.0;
@@ -206,11 +207,11 @@ impl PaperClips {
         let factory = &mut self.factory;
         let unused_clips = &mut self.business.unused_clips;
 
-        if !factory.factory_flag || *unused_clips < factory.factory_cost {
+        if !factory.factory_flag || *unused_clips < factory.factory_cost.as_u256() {
             return;
         }
 
-        *unused_clips -= factory.factory_cost;
+        *unused_clips -= factory.factory_cost.as_u256();
         factory.factory_bill += factory.factory_cost;
         factory.factory_level += 1.0;
 
@@ -234,11 +235,11 @@ impl PaperClips {
         }
 
         for _ in 0..amount {
-            if *unused_clips < factory.wire_drone_cost {
+            if *unused_clips < factory.wire_drone_cost.as_u256() {
                 break;
             }
 
-            *unused_clips -= factory.wire_drone_cost;
+            *unused_clips -= factory.wire_drone_cost.as_u256();
             factory.wire_drone_bill += factory.wire_drone_cost;
             factory.wire_drone_level += 1.0;
             factory.wire_drone_cost =
@@ -258,11 +259,11 @@ impl PaperClips {
         }
 
         for _ in 0..amount {
-            if *unused_clips < factory.harvester_cost {
+            if *unused_clips < factory.harvester_cost.as_u256() {
                 break;
             }
 
-            *unused_clips -= factory.harvester_cost;
+            *unused_clips -= factory.harvester_cost.as_u256();
             factory.harvester_bill += factory.harvester_cost;
             factory.harvester_level += 1.0;
             factory.harvester_cost =
@@ -274,30 +275,30 @@ impl PaperClips {
 
     pub fn factory_reboot(&mut self) {
         self.factory.factory_level = 0.0;
-        self.business.unused_clips += take(&mut self.factory.factory_bill);
+        self.business.unused_clips += take(&mut self.factory.factory_bill).as_u256();
         self.factory.factory_cost = FACTORY_COST;
     }
     pub fn harvester_reboot(&mut self) {
         self.factory.harvester_level = 0.0;
-        self.business.unused_clips += take(&mut self.factory.harvester_bill);
+        self.business.unused_clips += take(&mut self.factory.harvester_bill).as_u256();
         self.factory.update_harvester_drone_prices();
         self.factory.harvester_cost = 1000000.0;
     }
     pub fn wire_drone_reboot(&mut self) {
         self.factory.wire_drone_level = 0.0;
-        self.business.unused_clips += take(&mut self.factory.wire_drone_bill);
+        self.business.unused_clips += take(&mut self.factory.wire_drone_bill).as_u256();
         self.factory.update_wire_drone_prices();
         self.factory.wire_drone_cost = 1000000.0;
     }
     pub fn farm_reboot(&mut self) {
         self.factory.farm_level = 0;
-        self.business.unused_clips += take(&mut self.factory.farm_bill);
+        self.business.unused_clips += take(&mut self.factory.farm_bill).as_u256();
         self.factory.update_farm_prices();
         self.factory.farm_cost = 10000000.0;
     }
     pub fn battery_reboot(&mut self) {
         self.factory.battery_level = 0;
-        self.business.unused_clips += take(&mut self.factory.battery_bill);
+        self.business.unused_clips += take(&mut self.factory.battery_bill).as_u256();
         self.factory.update_battery_prices();
         self.factory.battery_cost = 1000000.0;
     }
@@ -340,9 +341,9 @@ impl PaperClips {
     pub fn update_swarm(&mut self) {
         self.factory.swarm_gifts = self.factory.swarm_gifts.max(0.0);
 
-        if self.space.available_matter == 0.0 && self.factory.harvester_level + self.factory.wire_drone_level >= 1.0 {
+        if self.space.available_matter == Clips::new(0) && self.factory.harvester_level + self.factory.wire_drone_level >= 1.0 {
             self.factory.boredom_level += 1;
-        } else if self.space.available_matter > 0.0 && self.factory.boredom_level > 0 {
+        } else if self.space.available_matter > Clips::new(0) && self.factory.boredom_level > 0 {
             self.factory.boredom_level -= 1;
         }
 
@@ -409,7 +410,7 @@ impl PaperClips {
     }
 
     pub fn acquire_matter(&mut self) {
-        self.factory.acquired_matter_per_tick = if self.space.available_matter > 0.0 {
+        self.factory.acquired_matter_per_tick = if self.space.available_matter > Clips::new(0) {
             let h = self.factory.harvester_level.floor();
 
             let dbsth = if self.factory.drone_boost > 1.0 {
@@ -420,9 +421,9 @@ impl PaperClips {
 
             let mut mtr = self.factory.pow_mod * dbsth * h * self.factory.harvester_rate;
             mtr *= (200.0 - self.factory.swarm_slider) / 100.0;
-            mtr = mtr.min(self.space.available_matter);
+            mtr = mtr.min(self.space.available_matter.as_f64());
 
-            self.space.available_matter -= mtr;
+            self.space.available_matter -= mtr.as_u256();
             self.space.acquired_matter += mtr;
 
             mtr
@@ -446,7 +447,7 @@ impl PaperClips {
             wire = wire.min(self.space.acquired_matter);
 
             self.space.acquired_matter -= wire;
-            self.wire.count += wire;
+            self.wire.count += wire.as_u256();
 
             wire
         } else {

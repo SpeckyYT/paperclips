@@ -1,8 +1,11 @@
 use std::collections::VecDeque;
 
+use ethnum::{AsU256, U256};
 use serde::{Deserialize, Serialize};
 
 use crate::{util::{floor_to, round_to}, Float, PaperClips};
+
+pub type Clips = U256;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Business {
@@ -10,9 +13,9 @@ pub struct Business {
     pub funds: Float,
     /// # clips
     /// Total amount of clips produced
-    pub clips: Float,
+    pub clips: Clips,
     /// # unsoldClips
-    pub unsold_clips: Float,
+    pub unsold_clips: Clips,
     /// # margin
     /// Price per Clip
     pub margin: Float,
@@ -58,6 +61,9 @@ pub struct Business {
     pub clipper_boost: Float,
     /// # clipperCost
     pub clipper_cost: Float,
+    /// Not present in the original game, but it's needed due to "Clips" not being a Float 
+    #[serde(default)]
+    pub clipper_fractional_output: Float,
     /// # megaClipperFlag
     pub mega_clipper_flag: bool,
     /// # megaClipperLevel
@@ -66,24 +72,27 @@ pub struct Business {
     pub mega_clipper_boost: Float,
     /// # megaClipperCost
     pub mega_clipper_cost: Float,
+    /// Not present in the original game, but it's needed due to "Clips" not being a Float 
+    #[serde(default)]
+    pub mega_clipper_fractional_output: Float,
 
     /// # prevClips
-    pub prev_clips: Float,
+    pub prev_clips: Clips,
     /// # clipRateTemp
-    pub clip_rate_temp: Float,
+    pub clip_rate_temp: Clips,
     /// # clipRate
-    pub clip_rate: Float,
+    pub clip_rate: Clips,
 
     /// # unusedClips
-    pub unused_clips: Float,
+    pub unused_clips: Clips,
 }
 
 impl Default for Business {
     fn default() -> Self {
         Self {
             funds: 0.0,
-            clips: 0.0,
-            unsold_clips: 0.0,
+            clips: Clips::new(0),
+            unsold_clips: Clips::new(0),
             margin: 0.25,
             demand: 5.0,
             ad_cost: 100.0,
@@ -103,52 +112,75 @@ impl Default for Business {
             clipper_flag: false,
             clipper_level: 0.0,
             clipper_boost: 1.0,
+            clipper_fractional_output: 0.0,
             clipper_cost: 5.0,
             mega_clipper_flag: false,
             mega_clipper_level: 0.0,
             mega_clipper_boost: 1.0,
+            mega_clipper_fractional_output: 0.0,
             mega_clipper_cost: 500.0,
 
-            prev_clips: 0.0,
-            clip_rate_temp: 0.0,
-            clip_rate: 0.0,
+            prev_clips: U256::new(0),
+            clip_rate_temp: U256::new(0),
+            clip_rate: U256::new(0),
 
-            unused_clips: 0.0,
+            unused_clips: Clips::new(0),
         }
     }
 }
 
 impl PaperClips {
-    pub fn sell_clips(&mut self, amount: Float) {
+    pub fn sell_clips(&mut self, amount: Clips) {
         let amount = self.business.unsold_clips.min(amount);
 
-        let transaction = floor_to(amount * self.business.margin, -3);
+        let transaction = floor_to(amount.as_f64() * self.business.margin, -3);
         self.business.funds = floor_to(self.business.funds + transaction, -2);
         self.business.income += transaction;
         // clipsSold += amount; // UNUSED
         self.business.unsold_clips -= amount;
     }
     /// Adds clips to `business.clips` and `business.unsold_clips`. Does not subtract wire.
-    pub fn create_clips(&mut self, amount: Float) {
+    pub fn create_clips(&mut self, amount: Clips) {
         self.business.clips += amount;
         self.business.unsold_clips += amount;
         self.business.unused_clips += amount;
     }
-    pub fn clip_click(&mut self, amount: Float) {
+    pub fn clip_click(&mut self, amount: Clips) {
         // if dismantle >= 4 {
         //     final_clips += 1;
         // }
 
-        if self.wire.count >= 1.0 {
+        if self.wire.count > Clips::new(0) {
             let amount = amount.min(self.wire.count);
 
-            self.create_clips(amount);
+            self.create_clips(amount.as_u256());
             self.wire.count -= amount;
         }
     }
 }
 
 impl Business {
+    pub fn collect_clipper_output(&mut self) -> Clips {
+        Self::collect_fractional_output(
+            self.clipper_boost * (self.clipper_level / 100.0),
+            &mut self.clipper_fractional_output,
+        )
+    }
+
+    pub fn collect_mega_clipper_output(&mut self) -> Clips {
+        Self::collect_fractional_output(
+            self.mega_clipper_boost * (self.mega_clipper_level * 5.0),
+            &mut self.mega_clipper_fractional_output,
+        )
+    }
+
+    fn collect_fractional_output(rate: Float, remainder: &mut Float) -> Clips {
+        let total = *remainder + rate;
+        let whole_clips = total.floor();
+        *remainder = total - whole_clips;
+        whole_clips.as_u256()
+    }
+
     pub fn buy_ads(&mut self) {
         if self.funds >= self.ad_cost {
             self.marketing_lvl += 1;
@@ -156,6 +188,7 @@ impl Business {
             self.ad_cost *= 2.0;
         }
     }
+
     #[inline]
     pub fn raise_price(&mut self) {
         self.margin += 0.01;
@@ -209,14 +242,11 @@ impl Business {
         let sum = round_to(self.income_tracker.iter().sum(), -2);
 
         
-        let chance_of_purchase = match self.unsold_clips {
-            1.0.. => (self.demand / 100.0).min(1.0),
-            _ => 0.0,
-        };
+        let chance_of_purchase = if self.unsold_clips == Clips::ZERO { 0.0 } else { (self.demand / 100.0).min(1.0) };
         
         let scaled_demand = self.scaled_demand();
         
-        if self.demand > self.unsold_clips {
+        if self.demand > self.unsold_clips.into() {
             let true_avg_rev = sum / self.income_tracker.len() as Float;
             self.avg_rev = true_avg_rev;
             self.avg_sales = self.avg_rev / self.margin;

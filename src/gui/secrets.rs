@@ -10,9 +10,9 @@ impl Gui {
             }
             resp.clicked()
         };
-        match self.paperclips.business.clips.floor() {
-            105.0 if hover_and_pressed() => self.play_video_serio(),
-            151.0 if hover_and_pressed() => self.play_la_zucca(),
+        match self.paperclips.business.clips.as_u128() {
+            105 if hover_and_pressed() => self.play_video_serio(),
+            151 if hover_and_pressed() => self.play_la_zucca(),
             _ => {}
         }
     }

@@ -1,12 +1,18 @@
 use std::time::Instant;
+use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, util::powf};
+use crate::{Float, PaperClips, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}};
 
-pub const TOTAL_MATTER: Float = powf(10.0, 54);
-pub const STARTING_AVAILABLE_MATTER: Float = powf(10.0, 24) * 6000.0;
+// powf(10.0, 54.0);
+pub const TOTAL_MATTER: Clips = Clips::from_words(
+    0x0000000000000000000a70c3c40a64e6,
+    0xc51999090b65f67d9240000000000000,
+);
+// powf(10.0, 24.0) * 6000.0;
+pub const STARTING_AVAILABLE_MATTER: Clips = Clips::new(10u128.pow(24) * 6000);
 
-pub const PROBE_COST: Float = powf(10.0, 17);
+pub const PROBE_COST: Clips = Clips::new(10u128.pow(17));
 
 /// # probeXBaseRate
 pub const PROBE_X_BASE_RATE: Float = 1750000000000000000.0;
@@ -24,6 +30,9 @@ pub const PROBE_DRIFT_BASE_RATE: Float = 0.000001;
 /// # probeRepBaseRate
 pub const PROBE_REP_BASE_RATE: Float = 0.00005;
 
+pub const SPAWN_HARVESTER_COST: Float = 2.0 * HARVESTER_COST;
+pub const SPAWN_WIRE_DRONE_COST: Float = 2.0 * WIRE_DRONE_COST;
+
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Space {
     /// # spaceFlag
@@ -36,9 +45,9 @@ pub struct Space {
     pub boredom_level: Float,
 
     /// # availableMatter
-    pub available_matter: Float,
+    pub available_matter: Clips,
     /// # foundMatter
-    pub found_matter: Float,
+    pub found_matter: Clips,
     /// # acquiredMatter
     pub acquired_matter: Float,
     /// # processedMatter
@@ -141,7 +150,7 @@ impl Default for Space {
 impl Space {
     pub fn explore_universe(&mut self) {
         let x_rate = self.probe_count.floor() * PROBE_X_BASE_RATE * self.probe_speed * self.probe_nav;
-        let x_rate = x_rate.min(TOTAL_MATTER - self.found_matter);
+        let x_rate = x_rate.as_u256().min(TOTAL_MATTER - self.found_matter);
         self.found_matter += x_rate;
         self.available_matter += x_rate;
     }
@@ -173,22 +182,20 @@ impl PaperClips {
     }
     pub fn spawn_factories(&mut self) {
         let amount = self.space.probe_count * PROBE_FAC_BASE_RATE * self.space.probe_fac;
-        let amount = amount.min(self.business.unused_clips / FACTORY_COST).floor();
-        self.business.unused_clips -= amount * FACTORY_COST;
+        let amount = amount.min(self.business.unused_clips.as_f64() / FACTORY_COST).floor();
+        self.business.unused_clips -= (amount * FACTORY_COST).as_u256();
         self.factory.factory_level += amount;
     }
     pub fn spawn_harvesters(&mut self) {
-        const SPAWN_HARVESTER_COST: Float = 2.0 * HARVESTER_COST;
         let amount = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv;
-        let amount = amount.min(self.business.unused_clips / SPAWN_HARVESTER_COST).floor();
-        self.business.unused_clips -= amount * SPAWN_HARVESTER_COST;
+        let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_HARVESTER_COST).floor();
+        self.business.unused_clips -= (amount * SPAWN_HARVESTER_COST).as_u256();
         self.factory.harvester_level += amount;
     }
     pub fn spawn_wire_drones(&mut self) {
-        const SPAWN_WIRE_DRONE_COST: Float = 2.0 * WIRE_DRONE_COST;
         let amount = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire;
-        let amount = amount.min(self.business.unused_clips / SPAWN_WIRE_DRONE_COST).floor();
-        self.business.unused_clips -= amount * SPAWN_WIRE_DRONE_COST;
+        let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_WIRE_DRONE_COST).floor();
+        self.business.unused_clips -= (amount * SPAWN_WIRE_DRONE_COST).as_u256();
         self.factory.wire_drone_level += amount;
     }
     pub fn drift(&mut self) {
@@ -219,9 +226,9 @@ impl PaperClips {
         }
 
         // Probes Cost Clips
-        let next_gen = next_gen.min((self.business.unused_clips / PROBE_COST).floor());
+        let next_gen = next_gen.min((self.business.unused_clips / PROBE_COST).as_f64());
 
-        self.business.unused_clips -= next_gen * PROBE_COST;
+        self.business.unused_clips -= next_gen.as_u256() * PROBE_COST;
 
         self.space.probe_descendents += next_gen;
         self.space.probe_count += next_gen;

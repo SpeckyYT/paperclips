@@ -1,9 +1,10 @@
 #![allow(clippy::unnecessary_cast)]
 
 use std::time::Duration;
+use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::Artifacts, business::Business, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::Artifacts, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -111,7 +112,7 @@ impl PaperClips {
         let Business { prev_clips, clip_rate_temp, clip_rate, clips, .. } = &mut self.business;
         if self.ticks.is_multiple_of(ticks_10ms(Duration::from_secs(1))) {
             *clip_rate = *clip_rate_temp;
-            *clip_rate_temp = 0.0;
+            *clip_rate_temp = Clips::new(0);
         } else {
             let cr = *clips - *prev_clips;
             *clip_rate_temp += cr;
@@ -126,7 +127,7 @@ impl PaperClips {
 
         // WireBuyer
         let wire_buyer_enabled = self.human_flag && self.wire.buyer_flag && self.wire.buyer_status;
-        let running_out_of_clips = self.wire.count < 1.0 || self.wire.count as Float - self.business.clip_rate * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
+        let running_out_of_clips = self.wire.count == Clips::new(0) || Float::from(self.wire.count) - Float::from(self.business.clip_rate) * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
         if wire_buyer_enabled && running_out_of_clips {
             self.buy_wire();
         }
@@ -152,7 +153,7 @@ impl PaperClips {
             1.0
         };
         if self.end.not_dismantled(Dismantle::Strategy) {
-            self.clip_click(self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate);
+            self.clip_click((self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate).floor().as_u256());
         }
 
         // Then Other Probe Functions
@@ -170,8 +171,10 @@ impl PaperClips {
 
         // Auto-Clipper
         if self.end.not_dismantled(Dismantle::Strategy) {
-            self.clip_click(self.business.clipper_boost * (self.business.clipper_level / 100.0));
-            self.clip_click(self.business.mega_clipper_boost * (self.business.mega_clipper_level * 5.0));
+            let clipper_output = self.business.collect_clipper_output();
+            let mega_clipper_output = self.business.collect_mega_clipper_output();
+            self.clip_click(clipper_output);
+            self.clip_click(mega_clipper_output);
         }
 
         // Demand Curve 
@@ -241,7 +244,7 @@ impl PaperClips {
         if self.human_flag {
             // Sales Calculator
             if self.rng.random_bool((self.business.demand as f64 / 100.0).clamp(0.0, 1.0), true) {
-                self.sell_clips(self.business.scaled_demand().floor());
+                self.sell_clips(self.business.scaled_demand().floor().as_u256());
             }
 
             // here there was "Fire Once a Second" with `calculateRev()`, but it got moved into the 1000ms loop
@@ -268,8 +271,8 @@ impl PaperClips {
 
     pub fn milestone_check(&mut self) {
         if !self.computational.comp_flag && (
-            self.business.unsold_clips < 1.0 && self.business.funds < self.wire.cost && self.wire.count < 1.0
-            || self.business.clips.ceil() >= 2000.0
+            self.business.unsold_clips == Clips::new(0) && self.business.funds < self.wire.cost && self.wire.count == Clips::new(1)
+            || self.business.clips >= Clips::new(2000)
         ) {
             self.computational.comp_flag = true;
             self.projects.flag = true;
@@ -291,7 +294,7 @@ impl PaperClips {
                 self.console.push(message);
             };
             (@ text $text:literal) => { self.console.push($text); };
-            (@ (clips($amount:expr))) => { self.business.clips >= $amount as Float };
+            (@ (clips($amount:expr))) => { self.business.clips >= Clips::new($amount) };
             (@ ($condition:expr)) => { $condition };
         }
 
@@ -305,16 +308,16 @@ impl PaperClips {
             [4] (clips(100000)) => time "100,000 clips created";
             [5] (clips(1000000)) => time "1,000,000 clips created";
             [6] (self.projects.is_active(PROJECT_35)) => time "Full autonomy attained";
-            [7] (clips(1000000000000.0)) => time "One Trillion Clips Created";
-            [8] (clips(1000000000000000.0)) => time "One Quadrillion Clips Created";
-            [9] (clips(1000000000000000000.0)) => time "One Quintillion Clips Created";
-            [10] (clips(1000000000000000000000.0)) => time "One Sextillion Clips Created";
-            [11] (clips(1000000000000000000000000.0)) => time "One Septillion Clips Created";
-            [12] (clips(1000000000000000000000000000.0)) => time "One Octillion Clips Created";
+            [7] (clips(1000000000000)) => time "One Trillion Clips Created";
+            [8] (clips(1000000000000000)) => time "One Quadrillion Clips Created";
+            [9] (clips(1000000000000000000)) => time "One Quintillion Clips Created";
+            [10] (clips(1000000000000000000000)) => time "One Sextillion Clips Created";
+            [11] (clips(1000000000000000000000000)) => time "One Septillion Clips Created";
+            [12] (clips(1000000000000000000000000000)) => time "One Octillion Clips Created";
             [13] (self.space.space_flag) => time "Terrestrial resources fully utilized";
             [14] (
                 (self.business.clips >= TOTAL_MATTER)
-                || (self.space.found_matter >= TOTAL_MATTER && self.space.available_matter < 1.0 && self.wire.count < 1.0)
+                || (self.space.found_matter >= TOTAL_MATTER && self.space.available_matter == Clips::new(0) && self.wire.count == Clips::new(0))
             ) => time "Universal Paperclips achieved";
         }
     }

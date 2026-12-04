@@ -1,4 +1,4 @@
-use crate::{PaperClips, project::{PROJECT_148, PROJECT_211, PROJECT_212, PROJECT_213, PROJECT_215, PROJECT_216}};
+use crate::{PaperClips, business::Clips, project::{PROJECT_148, PROJECT_211, PROJECT_212, PROJECT_213, PROJECT_215, PROJECT_216}};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
@@ -100,7 +100,7 @@ impl PaperClips {
             // btnQcomputeElement.style.display = "none";
             self.qchips.chips.iter_mut().for_each(|c| *c = 0.5);
             if matches!(self.end.timer4, 10|60|100|130|150|160|165|169|172|174) {
-                self.wire.count += 1.0;
+                self.wire.count += Clips::new(1);
             }
             self.qchips.activated = match self.end.timer4 {
                 250.. => { self.qchips.q_flag = false; 0 },
@@ -145,7 +145,7 @@ impl PaperClips {
         if self.projects.is_active(PROJECT_215) {
             self.end.timer5 = self.end.timer5.saturating_add(1);
         }
-        if self.projects.is_active(PROJECT_216) && self.wire.count <= 0.0 {
+        if self.projects.is_active(PROJECT_216) && self.wire.count == Clips::new(0) {
             self.end.timer6 = self.end.timer6.saturating_add(1);
         }
 
