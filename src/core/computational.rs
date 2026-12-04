@@ -76,7 +76,7 @@ impl Default for Computational {
 impl Computational {
     pub fn calculate_operations(&mut self) {
         self.temp_ops = if self.temp_ops > 0.0 {
-            self.op_fade_timer += self.op_fade_timer.saturating_add(1);
+            self.op_fade_timer = self.op_fade_timer.saturating_add(1);
 
             if self.op_fade_timer > OP_FADE_DELAY {
                 self.op_fade += 3f64.powf(3.5) as Float / 1000.0;
