@@ -185,18 +185,21 @@ impl PaperClips {
         let amount = amount.min(self.business.unused_clips.as_f64() / FACTORY_COST).floor();
         self.business.unused_clips -= (amount * FACTORY_COST).as_u256();
         self.factory.factory_level += amount;
+        self.factory.update_max_levels();
     }
     pub fn spawn_harvesters(&mut self) {
         let amount = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv;
         let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_HARVESTER_COST).floor();
         self.business.unused_clips -= (amount * SPAWN_HARVESTER_COST).as_u256();
         self.factory.harvester_level += amount;
+        self.factory.update_max_levels();
     }
     pub fn spawn_wire_drones(&mut self) {
         let amount = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire;
         let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_WIRE_DRONE_COST).floor();
         self.business.unused_clips -= (amount * SPAWN_WIRE_DRONE_COST).as_u256();
         self.factory.wire_drone_level += amount;
+        self.factory.update_max_levels();
     }
     pub fn drift(&mut self) {
         let amount = if self.projects.is_active(PROJECT_148) {

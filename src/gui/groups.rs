@@ -488,7 +488,9 @@ impl Gui {
             ui.separator();
     
             // #factoryUpgradeDisplay
-            ui.small(format!("Next Upgrade at: {} Factories", 0)); // TODO
+            if let Some(next_upgrade) = pc.factory.next_factory_upgrade() {
+                ui.small(format!("Next Upgrade at: {} Factories", next_upgrade));
+            }
             // #clipsPerSecDiv
             ui.label(format!("Clips per Second: {}", 0)); // TODO
             // #tothDiv
@@ -536,7 +538,9 @@ impl Gui {
             ui.separator();
 
             // #droneUpgradeDisplay
-            ui.small(format!("Next Upgrade at: {} Drones", 0)); // TODO
+            if let Some(next_upgrade) = self.paperclips.factory.next_drone_upgrade() {
+                ui.small(format!("Next Upgrade at: {} Drones", next_upgrade));
+            }
 
             ui.label(format!("Available Matter: {} g", self.paperclips.space.available_matter));
             // #mdpsDiv
@@ -546,9 +550,14 @@ impl Gui {
             ui.label(format!("Wire: {} inches", self.paperclips.wire.count));
             ui.label(format!("({} inches per sec)", 0)); // TODO
 
-            self.draw_harvester_div(ui);
-            ui.add_space(10.0);
-            self.draw_wire_drone_div(ui);
+            if self.paperclips.factory.harvester_flag {
+                self.draw_harvester_div(ui);
+                ui.add_space(10.0);
+            }
+            if self.paperclips.factory.wire_drone_flag {
+                self.draw_wire_drone_div(ui);
+                ui.add_space(10.0);
+            }
 
             // #droneDivSpace
             if self.paperclips.space.space_flag {
@@ -650,6 +659,112 @@ impl Gui {
             "Cost: {} clips",
             number_cruncher(pc.factory.wire_drone_cost.as_u256(), Some(1))
         ));
+    }
+
+    // #powerDiv
+    pub fn draw_power_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        ui.group(|ui| {
+            ui.heading("Power");
+            ui.separator();
+
+            let factory = &pc.factory;
+            let supply = factory.power_supply();
+            let factory_demand = factory.power_factory_demand();
+            let drone_demand = factory.power_drone_demand();
+            let demand = factory_demand + drone_demand;
+            let performance = if factory.factory_level == 0.0
+                && factory.harvester_level == 0.0
+                && factory.wire_drone_level == 0.0
+            {
+                0.0
+            } else {
+                (factory.pow_mod * 100.0).round()
+            };
+
+            ui.label(format!("Factory/Drone Performance: {performance:.0}%"));
+            ui.add_space(10.0);
+            ui.label(format!("Consumption: {:.0} MWs", (demand * 100.0).round()));
+            ui.label(format!("Factories: {:.0} MWs", (factory_demand * 100.0).round()));
+            ui.label(format!("Drones: {:.0} MWs", (drone_demand * 100.0).round()));
+            ui.add_space(10.0);
+            ui.label(format!("Production: {:.0} MWs", (supply * 100.0).round()));
+
+            ui.horizontal(|ui| {
+                ui.add_enabled_ui(pc.business.unused_clips >= pc.factory.farm_cost.as_u256(), |ui| {
+                    if ui.button("Solar Farm").clicked() {
+                        pc.make_farm(1);
+                    }
+                });
+                ui.label(pc.factory.farm_level.to_string());
+            });
+
+            // #farmMultiButtons
+            ui.horizontal(|ui| {
+                for (title, amount) in [("+10", 10), ("+100", 100)] {
+                    let cost = pc.factory.farm_batch_cost(amount);
+                    ui.add_enabled_ui(pc.business.unused_clips >= cost.as_u256(), |ui| {
+                        if ui.button(title).clicked() {
+                            pc.make_farm(amount);
+                        }
+                    });
+                }
+            });
+
+            {
+                let resp = ui.button("Disassemble All Farms");
+                if resp.clicked() {
+                    pc.farm_reboot();
+                }
+                resp.on_hover_text(number_cruncher(pc.factory.farm_bill.as_u256(), Some(1)));
+            }
+
+            ui.label(format!(
+                "Cost: {} clips",
+                number_cruncher(pc.factory.farm_cost.as_u256(), Some(1))
+            ));
+            ui.add_space(10.0);
+            ui.label(format!(
+                "Storage: {:.0} / {:.0} MW-seconds",
+                pc.factory.stored_power.round(),
+                pc.factory.battery_cap()
+            ));
+
+            ui.horizontal(|ui| {
+                ui.add_enabled_ui(pc.business.unused_clips >= pc.factory.battery_cost.as_u256(), |ui| {
+                    if ui.button("Battery Tower").clicked() {
+                        pc.make_battery(1);
+                    }
+                });
+                ui.label(pc.factory.battery_level.to_string());
+            });
+
+            // #batteryMultiButtons
+            ui.horizontal(|ui| {
+                for (title, amount) in [("+10", 10), ("+100", 100)] {
+                    let cost = pc.factory.battery_batch_cost(amount);
+                    ui.add_enabled_ui(pc.business.unused_clips >= cost.as_u256(), |ui| {
+                        if ui.button(title).clicked() {
+                            pc.make_battery(amount);
+                        }
+                    });
+                }
+            });
+
+            {
+                let resp = ui.button("Disassemble All Batteries");
+                if resp.clicked() {
+                    pc.battery_reboot();
+                }
+                resp.on_hover_text(number_cruncher(pc.factory.battery_bill.as_u256(), Some(1)));
+            }
+
+            ui.label(format!(
+                "Cost: {} clips",
+                number_cruncher(pc.factory.battery_cost.as_u256(), Some(1))
+            ));
+        });
     }
 
     // #spaceDiv

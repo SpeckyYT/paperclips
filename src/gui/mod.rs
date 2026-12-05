@@ -4,7 +4,7 @@ use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use kittyaudio::Mixer;
-use paperclips::{PaperClips, util::number_cruncher};
+use paperclips::{PaperClips, project::PROJECT_127, util::number_cruncher};
 
 use crate::{gui::{groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
@@ -124,7 +124,12 @@ impl App for Gui {
                     if self.paperclips.strategy.engine_flag {
                         self.draw_strategy_group(right);
                     }
+
                     // self.draw_combat_group(right); // TODO
+
+                    if !self.paperclips.space.space_flag && self.paperclips.projects.is_active(PROJECT_127) {
+                        self.draw_power_group(right);
+                    }
                     
                     if !self.paperclips.artifacts.unlocked_artifacts.is_empty() || !self.paperclips.artifacts.active_artifacts.is_empty() {
                         self.draw_artifacts_group(right); // TODO

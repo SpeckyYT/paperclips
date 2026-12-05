@@ -56,8 +56,10 @@ pub struct Factory {
 
     /// # factoryLevel
     pub factory_level: Float,
+    #[serde(default)]
+    pub max_factory_level: Float,
     /// # factoryRate
-    pub factory_rate: Float,
+    pub factory_rate: Float, // TODO: change to u64 (max is 1000000000*100*1000 => 46.5 bits)
     /// # factoryBoost
     pub factory_boost: Float,
     /// # factoryBill
@@ -81,6 +83,8 @@ pub struct Factory {
 
     /// # wireDroneLevel
     pub wire_drone_level: Float,
+    #[serde(default)]
+    pub max_drone_level: Float,
     /// # wireDroneRate
     pub wire_drone_rate: Float,
     /// # wireDroneBill
@@ -155,6 +159,7 @@ impl Default for Factory {
             disorg_msg: false,
 
             factory_level: 0.0,
+            max_factory_level: 0.0,
             factory_rate: 1000000000.0,
             factory_boost: 1.0,
             factory_bill: 0.0,
@@ -169,6 +174,7 @@ impl Default for Factory {
             harvester_cost: HARVESTER_COST,
 
             wire_drone_level: 0.0,
+            max_drone_level: 0.0,
             wire_drone_rate: 16180339.0, // what the fuck part 2
             wire_drone_bill: 0.0,
             wire_drone_cost: WIRE_DRONE_COST,
@@ -214,6 +220,7 @@ impl PaperClips {
         *unused_clips -= factory.factory_cost.as_u256();
         factory.factory_bill += factory.factory_cost;
         factory.factory_level += 1.0;
+        factory.update_max_levels();
 
         let cost_multiplier = match factory.factory_level as u32 {
             1..=7 => 11.0 - factory.factory_level,
@@ -246,6 +253,7 @@ impl PaperClips {
                 (factory.wire_drone_level + 1.0).powf(2.25) * WIRE_DRONE_COST;
         }
 
+        factory.update_max_levels();
         factory.update_wire_drone_prices();
         // TODO: check `updateUpgrades()`
     }
@@ -270,6 +278,7 @@ impl PaperClips {
                 (factory.harvester_level + 1.0).powf(2.25) * HARVESTER_COST;
         }
 
+        factory.update_max_levels();
         factory.update_harvester_drone_prices();
     }
 
@@ -301,6 +310,45 @@ impl PaperClips {
         self.business.unused_clips += take(&mut self.factory.battery_bill).as_u256();
         self.factory.update_battery_prices();
         self.factory.battery_cost = 1000000.0;
+        self.factory.stored_power = 0.0;
+    }
+
+    pub fn make_farm(&mut self, amount: u32) {
+        let factory = &mut self.factory;
+        let unused_clips = &mut self.business.unused_clips;
+
+        for _ in 0..amount {
+            if *unused_clips < factory.farm_cost.as_u256() {
+                break;
+            }
+
+            *unused_clips -= factory.farm_cost.as_u256();
+            factory.farm_bill += factory.farm_cost;
+            factory.farm_level += 1;
+            factory.farm_cost =
+                (factory.farm_level as Float + 1.0).powf(2.78) * 100000000.0;
+        }
+
+        factory.update_farm_prices();
+    }
+
+    pub fn make_battery(&mut self, amount: u32) {
+        let factory = &mut self.factory;
+        let unused_clips = &mut self.business.unused_clips;
+
+        for _ in 0..amount {
+            if *unused_clips < factory.battery_cost.as_u256() {
+                break;
+            }
+
+            *unused_clips -= factory.battery_cost.as_u256();
+            factory.battery_bill += factory.battery_cost;
+            factory.battery_level += 1;
+            factory.battery_cost =
+                (factory.battery_level as Float + 1.0).powf(2.54) * 10000000.0;
+        }
+
+        factory.update_battery_prices();
     }
 
     pub fn update_power(&mut self) {
@@ -491,11 +539,41 @@ impl Factory {
     }
     #[inline]
     pub const fn power_factory_demand(&self) -> Float {
-        self.factory_level as Float * self.factory_power_rate
+        self.factory_level as Float * self.factory_power_rate / 100.0
     }
     #[inline]
     pub const fn battery_cap(&self) -> u32 {
         self.battery_level * BATTERY_SIZE
+    }
+
+    pub fn update_max_levels(&mut self) {
+        self.max_factory_level = self.max_factory_level.max(self.factory_level);
+        self.max_drone_level = self.max_drone_level.max(self.harvester_level + self.wire_drone_level);
+    }
+
+    #[inline]
+    pub const fn next_factory_upgrade(&self) -> Option<Float> {
+        if self.max_factory_level < 10.0 {
+            Some(10.0)
+        } else if self.max_factory_level < 20.0 {
+            Some(20.0)
+        } else if self.max_factory_level < 50.0 {
+            Some(50.0)
+        } else {
+            None
+        }
+    }
+    #[inline]
+    pub const fn next_drone_upgrade(&self) -> Option<Float> {
+        if self.max_drone_level < 500.0 {
+            Some(500.0)
+        } else if self.max_drone_level < 5000.0 {
+            Some(5000.0)
+        } else if self.max_drone_level < 50000.0 {
+            Some(50000.0)
+        } else {
+            None
+        }
     }
     pub fn update_harvester_drone_prices(&mut self) {
         update_prices!{
@@ -512,15 +590,37 @@ impl Factory {
         }
     }
     pub fn update_farm_prices(&mut self) {
-        update_prices!{
-            self.p10f => 10 self.farm_level
-            self.p100f => 100 self.farm_level
-        }
+        let p10f = self.farm_batch_cost(10);
+        let p100f = self.farm_batch_cost(100);
+        self.p10f = p10f;
+        self.p100f = p100f;
     }
     pub fn update_battery_prices(&mut self) {
-        update_prices!{
-            self.p10b => 10 self.battery_level
-            self.p100b => 100 self.battery_level
+        let p10b = self.battery_batch_cost(10);
+        let p100b = self.battery_batch_cost(100);
+        self.p10b = p10b;
+        self.p100b = p100b;
+    }
+    pub fn farm_batch_cost(&self, amount: u32) -> Float {
+        let mut cost = self.farm_cost;
+        let mut level = self.farm_level;
+        let mut total = 0.0;
+        for _ in 0..amount {
+            total += cost;
+            level += 1;
+            cost = (level as Float + 1.0).powf(2.78) * 100000000.0;
         }
+        total
+    }
+    pub fn battery_batch_cost(&self, amount: u32) -> Float {
+        let mut cost = self.battery_cost;
+        let mut level = self.battery_level;
+        let mut total = 0.0;
+        for _ in 0..amount {
+            total += cost;
+            level += 1;
+            cost = (level as Float + 1.0).powf(2.54) * 10000000.0;
+        }
+        total
     }
 }
