@@ -1,9 +1,9 @@
 use std::{borrow::Cow, time::Instant};
 
-use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Ui, Vec2};
+use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -846,71 +846,82 @@ impl Gui {
         }
     }
 
-    pub fn draw_cheat_group(&mut self, ui: &mut Ui) {
-        self.draw_save_and_load_group(ui);
-        self.draw_rng_selector_group(ui);
+    pub fn draw_cheats_group(&mut self, ui: &mut Ui) {
+        ui.group(|ui| {
+            ui.heading("Cheats");
+            ui.separator();
 
-        let pc = &mut self.paperclips;
+            self.draw_save_and_load_group(ui);
+            self.draw_rng_selector_group(ui);
 
-        if ui.button("Free Clips").clicked() {
-            pc.cheat_clips();
-        }
-        if ui.button("Free Money").clicked() {
-            pc.cheat_money();
-        }
-        if ui.button("Free Trust").clicked() {
-            pc.cheat_trust();
-        }
-        if ui.button("Free Ops").clicked() {
-            pc.cheat_ops();
-        }
-        if ui.button("Free Creativity").clicked() {
-            pc.cheat_creat();
-        }
-        if ui.button("Free Yomi").clicked() {
-            pc.cheat_yomi();
-        }
-        if ui.button("Reset Prestige").clicked() {
-            pc.reset_prestige();
-        }
-        if ui.button("Reset Artifacts").clicked() {
-            pc.reset_artifacts();
-        }
+            ui.add(
+                Slider::new(&mut self.cheats.time_speed, 0.1..=1000.0)
+                    .text("Time Speed")
+                    .step_by(0.1),
+            );
 
-        if ui.button("Destroy all Humans").clicked() {
-            pc.space.hypno_drone_event = Some(Instant::now());
-        }
-        if ui.button("Free Prestige U").clicked() {
-            pc.cheat_prestige_u();
-        }
-        if ui.button("Free Prestige S").clicked() {
-            pc.cheat_prestige_s();
-        }
-        if ui.button("Set Battle Number 1 to 7").clicked() {
-            // TODO:
-            // self.set_b()
-        }
-        if ui.button("Set Avail Matter to 0").clicked() {
-            pc.zero_matter();
-        }
-        if ui.button("Start Dismantle Sequence").clicked() {
-            pc.end.dismantle = Dismantle::Probes;
-            pc.space.space_flag = true;
-            pc.end.timer1 = 0;
-            pc.end.timer2 = 0;
-            pc.end.timer3 = 0;
-            pc.end.timer4 = 0;
-            pc.end.timer5 = 0;
-            pc.projects.statuses[paperclips::project::PROJECT_148.index] = paperclips::project::ProjectStatus::Bought;
-        }
+            let pc = &mut self.paperclips;
 
-        // cheats that aren't in the original code
-        if ui.button("Play Threnody").clicked() {
-            self.play_threnody();
-        }
-        if ui.button("Reset").clicked() {
-            self.paperclips.reset();
-        }
+            if ui.button("Free Clips").clicked() {
+                pc.cheat_clips();
+            }
+            if ui.button("Free Money").clicked() {
+                pc.cheat_money();
+            }
+            if ui.button("Free Trust").clicked() {
+                pc.cheat_trust();
+            }
+            if ui.button("Free Ops").clicked() {
+                pc.cheat_ops();
+            }
+            if ui.button("Free Creativity").clicked() {
+                pc.cheat_creat();
+            }
+            if ui.button("Free Yomi").clicked() {
+                pc.cheat_yomi();
+            }
+            if ui.button("Reset Prestige").clicked() {
+                pc.reset_prestige();
+            }
+            if ui.button("Reset Artifacts").clicked() {
+                pc.reset_artifacts();
+            }
+
+            if ui.button("Destroy all Humans").clicked() {
+                pc.space.hypno_drone_event = Some(Instant::now());
+            }
+            if ui.button("Free Prestige U").clicked() {
+                pc.cheat_prestige_u();
+            }
+            if ui.button("Free Prestige S").clicked() {
+                pc.cheat_prestige_s();
+            }
+            if ui.button("Set Battle Number 1 to 7").clicked() {
+                // TODO:
+                // self.set_b()
+            }
+            if ui.button("Set Avail Matter to 0").clicked() {
+                pc.zero_matter();
+            }
+            if ui.button("Start Dismantle Sequence").clicked() {
+                pc.end.dismantle = Dismantle::Probes;
+                pc.space.space_flag = true;
+                pc.end.timer1 = 0;
+                pc.end.timer2 = 0;
+                pc.end.timer3 = 0;
+                pc.end.timer4 = 0;
+                pc.end.timer5 = 0;
+                pc.projects.statuses[PROJECT_148.index] = ProjectStatus::Bought;
+            }
+
+            // cheats that aren't in the original code
+            if ui.button("Play Threnody").clicked() {
+                self.play_threnody();
+            }
+            if ui.button("Reset").clicked() {
+                self.paperclips.reset();
+            }
+        });
     }
 
     pub fn draw_artifacts_group(&mut self, ui: &mut Ui) {

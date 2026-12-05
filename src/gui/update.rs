@@ -1,6 +1,7 @@
 use std::time::{Duration, Instant};
 
 use eframe::egui::Ui;
+use paperclips::Float;
 
 use crate::gui::{FRAME_60FPS, Gui, TEN_MS};
 
@@ -46,7 +47,7 @@ update_timings! {
 }
 
 impl Gui {
-    pub fn update_paperclips(&mut self, ui: &mut Ui, time_budget: Duration) {
+    pub fn update_paperclips(&mut self, ui: &mut Ui, time_budget: Duration, multiplier: Float) {
         macro_rules! update_time {
             ($budget:expr, $( $name:ident($update_timing:expr) $code:block )+ ) => {{
                 let frame_start = Instant::now();
@@ -54,7 +55,7 @@ impl Gui {
                     let now = Instant::now();
                     let mut next_deadline: Option<Instant> = None;
                     $(
-                        let $name = $update_timing.last_run + $update_timing.interval;
+                        let $name = $update_timing.last_run + $update_timing.interval.div_f64(multiplier);
                         if $name <= now && next_deadline.map_or(true, |scheduled| $name < scheduled) {
                             next_deadline = Some($name);
                         }

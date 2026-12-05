@@ -4,9 +4,9 @@ use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use kittyaudio::Mixer;
-use paperclips::{PaperClips, project::PROJECT_127, util::number_cruncher};
+use paperclips::{PaperClips, end::Dismantle, project::PROJECT_127, util::number_cruncher};
 
-use crate::{gui::{groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
+use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
 pub const TEN_MS: Duration = Duration::from_millis(10);
 pub const FRAME_60FPS: Duration = Duration::from_millis(16);
@@ -16,6 +16,7 @@ pub mod groups;
 pub mod blink;
 pub mod threnody;
 pub mod secrets;
+pub mod cheats;
 
 pub struct Gui {
     pub paperclips: PaperClips,
@@ -27,6 +28,7 @@ pub struct Gui {
     
     strategy_ui: StrategyUiState,
     pending_project_modal: Option<usize>,
+    pub cheats: Cheats,
 }
 
 impl Default for Gui {
@@ -45,6 +47,7 @@ impl Default for Gui {
             
             strategy_ui: StrategyUiState::default(),
             pending_project_modal: None,
+            cheats: Cheats::default(),
         }
     }
 }
@@ -64,7 +67,7 @@ impl App for Gui {
             .unwrap_or(FRAME_60FPS)
             .mul_f64(0.80); // spend max 80% of the time on processing game ticks
 
-        self.update_paperclips(ui, time_budget);
+       self.update_paperclips(ui, time_budget, self.cheats.time_speed);
 
         Panel::top("console").show(ui, |ui| {
             // #consoleDiv
@@ -103,7 +106,7 @@ impl App for Gui {
                     #[cfg(debug_assertions)]
                     {
                         left.add_space(30.0);
-                        self.draw_cheat_group(left);
+                        self.draw_cheats_group(left);
                     }
 
                     // #middleColumn
