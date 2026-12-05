@@ -1,9 +1,9 @@
-use std::{borrow::Cow, time::Instant};
+use std::{borrow::Cow, time::{Duration, Instant}};
 
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, strategy::TourneyDisplay, util::{blink, number_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -174,7 +174,8 @@ impl Gui {
                     ui.label(format!("Swarm Gifts: {:.0}", pc.factory.swarm_gifts));
                 }
     
-                let enable_compute_trust_buttons = c.trust > c.processors as i32 + c.memory as i32 /* && swarmGifts > 0 */;
+                let enable_compute_trust_buttons =
+                    c.trust > c.processors as i32 + c.memory as i32 || pc.factory.swarm_gifts > 0.0;
 
                 // #processorDisplay
                 if pc.end.not_dismantled(Dismantle::Processors) {
@@ -205,6 +206,83 @@ impl Gui {
                 ui.label(format!("Creativity: {:.0}", c.creativity));
             });
         }
+
+        if pc.factory.swarm_flag
+            && !(pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 100)
+        {
+            self.draw_swarm_group(ui);
+        }
+    }
+
+    // #swarmEngine / #swarmSliderDiv
+    pub fn draw_swarm_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        ui.group(|ui| {
+            ui.heading("Swarm Computing");
+            ui.label(format!(
+                "Drones: {:.0}",
+                (pc.factory.harvester_level + pc.factory.wire_drone_level).floor()
+            ));
+
+            // #swarmStatusDiv
+            if pc.factory.swarm_status != SwarmStatus::None {
+                let status = match pc.factory.swarm_status {
+                    SwarmStatus::Active => "Active",
+                    SwarmStatus::Hungry => "Hungry",
+                    SwarmStatus::Confused => "Confused",
+                    SwarmStatus::Bored => "Bored",
+                    SwarmStatus::Cold => "Cold",
+                    SwarmStatus::Disorganized => "Disorganized",
+                    SwarmStatus::Sleeping => "Sleeping",
+                    SwarmStatus::None => unreachable!(),
+                    SwarmStatus::Lonely => "Lonely",
+                    SwarmStatus::NoResponse => "NO RESPONSE...",
+                };
+                ui.label(format!("Status: {status}"));
+            }
+
+            if pc.factory.swarm_status == SwarmStatus::Active {
+                // #giftTimer
+                let countdown = pc.factory.gift_countdown;
+                let remaining = if countdown.is_finite() {
+                    time_cruncher(Duration::from_secs_f64(countdown.max(0.0) / 100.0))
+                } else {
+                    "Paused".to_owned()
+                };
+                ui.label(format!("Next gift in {remaining}"));
+            }
+
+            let entertain_cost = pc.factory.entertain_cost;
+            match pc.factory.swarm_status {
+                SwarmStatus::Bored => {
+                    // #entertainButtonDiv
+                    ui.add_enabled_ui(pc.computational.creativity >= entertain_cost, |ui| {
+                        if ui.button("Entertain the Swarm").clicked() {
+                            pc.entertain_swarm();
+                        }
+                    });
+                    ui.label(format!("Cost: {entertain_cost:.0} creat"));
+                }
+                SwarmStatus::Disorganized => {
+                    // #synchButtonDiv
+                    ui.add_enabled_ui(pc.strategy.yomi >= SYNCH_COST, |ui| {
+                        if ui.button("Synchronize the Swarm").clicked() {
+                            pc.synch_swarm();
+                        }
+                    });
+                    ui.label(format!("Cost: {SYNCH_COST:.0} yomi"));
+                }
+                _ => {}
+            }
+
+            // #swarmSlider
+            ui.horizontal(|ui| {
+                ui.label("Work");
+                ui.add(Slider::new(&mut pc.factory.swarm_slider, 0.0..=200.0).show_value(false));
+                ui.label("Think");
+            });
+        });
     }
     
     // #qComputing
@@ -544,25 +622,46 @@ impl Gui {
 
             ui.label(format!("Available Matter: {} g", self.paperclips.space.available_matter));
             // #mdpsDiv
-            ui.label(format!("({} g per sec)", 0)); // TODO
+            ui.label(format!(
+                "({} g per sec)",
+                number_cruncher(
+                    (self.paperclips.space.exploration_rate_per_tick().as_f64() * 100.0).as_u256(),
+                    Some(1)
+                )
+            ));
             ui.label(format!("Acquired Matter: {} g", self.paperclips.space.acquired_matter));
-            ui.label(format!("({} g per sec)", 0)); // TODO
+            ui.label(format!(
+                "({} g per sec)",
+                number_cruncher(
+                    (self.paperclips.factory.acquired_matter_per_tick * 100.0).as_u256(),
+                    Some(1)
+                )
+            ));
             ui.label(format!("Wire: {} inches", self.paperclips.wire.count));
-            ui.label(format!("({} inches per sec)", 0)); // TODO
+            ui.label(format!(
+                "({} inches per sec)",
+                number_cruncher(
+                    (self.paperclips.factory.created_wire_per_tick * 100.0).as_u256(),
+                    Some(1)
+                )
+            ));
 
-            if self.paperclips.factory.harvester_flag {
-                self.draw_harvester_div(ui);
-                ui.add_space(10.0);
-            }
-            if self.paperclips.factory.wire_drone_flag {
-                self.draw_wire_drone_div(ui);
-                ui.add_space(10.0);
-            }
-
-            // #droneDivSpace
-            if self.paperclips.space.space_flag {
-                ui.label(format!("Harvester Drones: {}", self.paperclips.factory.harvester_level));
-                ui.label(format!("Wire Drones: {}", self.paperclips.factory.wire_drone_level));
+            match self.paperclips.space.space_flag {
+                false => {
+                    if self.paperclips.factory.harvester_flag {
+                        self.draw_harvester_div(ui);
+                        ui.add_space(10.0);
+                    }
+                    if self.paperclips.factory.wire_drone_flag {
+                        self.draw_wire_drone_div(ui);
+                        ui.add_space(10.0);
+                    }
+                }
+                true => {
+                    // #droneDivSpace
+                    ui.label(format!("Harvester Drones: {}", self.paperclips.factory.harvester_level));
+                    ui.label(format!("Wire Drones: {}", self.paperclips.factory.wire_drone_level));
+                }
             }
         });
     }
@@ -659,6 +758,86 @@ impl Gui {
             "Cost: {} clips",
             number_cruncher(pc.factory.wire_drone_cost.as_u256(), Some(1))
         ));
+    }
+
+    // #probeDesignDiv
+    pub fn draw_probe_design_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        if pc.end.not_dismantled(Dismantle::Probes) {
+            ui.group(|ui| {
+                ui.heading("Von Neumann Probe Design");
+                ui.separator();
+
+                let trust_used = pc.space.probe_design_trust_used();
+                ui.label(format!(
+                    "Trust: {:.0} / {:.0} ({:.0} Max)",
+                    trust_used, pc.space.probe_trust, pc.space.max_trust
+                ));
+
+                let designs = [
+                    ("Speed", ProbeDesign::Speed, "Modifies rate of exploration"),
+                    ("Exploration", ProbeDesign::Exploration, "Rate at which probes gain access to new matter"),
+                    ("Self-Replication", ProbeDesign::SelfReplication, "Rate at which probes generate more probes"),
+                    ("Hazard Remediation", ProbeDesign::HazardRemediation, "Reduces losses from hazards"),
+                    ("Factory Production", ProbeDesign::FactoryProduction, "Rate at which probes build factories"),
+                    ("Harvester Drone Production", ProbeDesign::HarvesterProduction, "Rate at which probes spawn Harvester Drones"),
+                    ("Wire Drone Production", ProbeDesign::WireProduction, "Rate at which probes spawn Wire Drones"),
+                ];
+
+                for (label, design, description) in designs {
+                    Self::draw_probe_design_row(ui, pc, label, design, description);
+                }
+
+                if pc.projects.is_active(PROJECT_131) {
+                    Self::draw_probe_design_row(
+                        ui,
+                        pc,
+                        "Combat",
+                        ProbeDesign::Combat,
+                        "Determines offensive and defensive effectiveness in battle",
+                    );
+                }
+            });
+        }
+
+        if !(pc.end.is_dismantled(Dismantle::Probes) && pc.end.timer1 >= 50) {
+            ui.add_enabled_ui(
+                pc.strategy.yomi >= pc.space.probe_trust_cost
+                    && pc.space.probe_trust < pc.space.max_trust,
+                |ui| {
+                    if ui.button("Increase Probe Trust").clicked() {
+                        pc.increase_probe_trust();
+                    }
+                },
+            );
+            ui.label(format!("Cost: {:.0} yomi", pc.space.probe_trust_cost));
+        }
+    }
+
+    fn draw_probe_design_row(
+        ui: &mut Ui,
+        pc: &mut paperclips::PaperClips,
+        label: &str,
+        design: ProbeDesign,
+        description: &str,
+    ) {
+        let level = pc.space.probe_design_level(design);
+        let can_raise = pc.space.probe_design_trust_used() < pc.space.probe_trust;
+        ui.horizontal(|ui| {
+            ui.add_enabled_ui(level > 0.0, |ui| {
+                if ui.button("<").clicked() {
+                    pc.adjust_probe_design(design, false);
+                }
+            });
+            ui.add_enabled_ui(can_raise, |ui| {
+                if ui.button(">").clicked() {
+                    pc.adjust_probe_design(design, true);
+                }
+            });
+            ui.label(format!("{label}: {level:.0}"))
+                .on_hover_text(description);
+        });
     }
 
     // #powerDiv
@@ -769,39 +948,65 @@ impl Gui {
 
     // #spaceDiv
     pub fn draw_space_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
         ui.group(|ui| {
             ui.heading("Space Exploration");
             ui.separator();
     
-            ui.label(format!("{:.12}% of universe explored", 0)); // TODO
+            let colonized = pc.space.found_matter.as_f64() / TOTAL_MATTER.as_f64() * 100.0;
+            ui.label(format!("{colonized:.12}% of universe explored"));
     
             // #probeDiv
-            if ui.button("Launch Probe").clicked() {
-                // TODO: makeProbe()
-            }
-            ui.label(format!("Cost: {} clips", 0)); // TODO
+            ui.add_enabled_ui(pc.business.unused_clips > PROBE_COST, |ui| {
+                if ui.button("Launch Probe").clicked() {
+                    pc.make_probe();
+                }
+            });
+            ui.label(format!(
+                "Cost: {} clips",
+                number_cruncher(PROBE_COST, Some(1))
+            ));
             
             ui.add_space(10.0);
     
-            ui.label(format!("Launched: {}", 0)); // TODO
-            ui.label(format!("Descendents: {}", 0)); // TODO
+            ui.label(format!("Launched: {:.0}", pc.space.probe_launch_level));
+            ui.label(format!("Descendents: {:.0}", pc.space.probe_descendents));
     
             ui.add_space(10.0);
     
             // #hazardBodyCount
-            ui.label(format!("Lost to hazards: ({})", 0)); // TODO
+            ui.label(format!(
+                "Lost to hazards: ({})",
+                number_cruncher(pc.space.probes_lost_haz.floor().as_u256(), Some(1))
+            ));
             // #driftBodyCount
-            ui.label(format!("Lost to value drift: ({})", 0)); // TODO
+            ui.label(format!(
+                "Lost to value drift: ({})",
+                number_cruncher(pc.space.probes_lost_drift.floor().as_u256(), Some(1))
+            ));
             // #combatBodyCount
-            ui.label(format!("Lost in combat: ({})", 0)); // TODO
+            ui.label(format!(
+                "Lost in combat: ({})",
+                number_cruncher(pc.space.probes_lost_combat.floor().as_u256(), Some(1))
+            ));
             ui.separator();
-            ui.label(format!("Total: {}", 0)); // TODO
+            ui.label(format!(
+                "Total: {}",
+                number_cruncher(pc.space.probe_count.floor().as_u256(), Some(1))
+            ));
     
             ui.add_space(10.0);
     
             // #drifterDiv
-            ui.label(format!("Drifters Killed: {}", 0)); // TODO
-            ui.label(format!("Drifters: {}", 0)); // TODO
+            ui.label(format!(
+                "Drifters Killed: {}",
+                number_cruncher(pc.space.drifters_killed.floor().as_u256(), Some(1))
+            ));
+            ui.label(format!(
+                "Drifters: {}",
+                number_cruncher(pc.space.drifter_count.floor().as_u256(), Some(1))
+            ));
         });
     }
 

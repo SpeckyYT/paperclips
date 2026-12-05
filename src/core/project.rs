@@ -1042,7 +1042,7 @@ projects! {
     PROJECT_133 {
         title: |pc| format!("{THRENODY_START} {}", pc.combat.threnody_title),
         description: "Gain 10,000 honor",
-        trigger: |pc| pc.projects.is_active(PROJECT_121) && pc.space.probe_used_trust >= pc.space.max_trust,
+        trigger: |pc| pc.projects.is_active(PROJECT_121) && pc.space.probe_design_trust_used() >= pc.space.max_trust,
         cost: (
             |pc| format!("({:.0} creat, {:.0} yomi)", pc.threnody.cost, pc.threnody.cost / 10),
             |pc| req_creativity(pc.threnody.cost as Float)(pc) && req_yomi((pc.threnody.cost / 10) as Float)(pc),

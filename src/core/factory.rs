@@ -10,6 +10,7 @@ pub const HARVESTER_COST: Float = 1000000.0;
 pub const WIRE_DRONE_COST: Float = 1000000.0;
 pub const BATTERY_SIZE: u32 = 10000;
 pub const SYNCH_COST: Float = 5000.0;
+pub const ENTERTAIN_COST: Float = 10000.0;
 pub const GIFT_PERIOD: Float = 125000.0;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
@@ -46,6 +47,8 @@ pub struct Factory {
     pub boredom_level: u16,
     /// # boredomMsg
     pub boredom_msg: bool,
+    #[serde(default = "default_entertain_cost")]
+    pub entertain_cost: Float,
 
     /// # disorgFlag
     pub disorg_flag: bool,
@@ -153,6 +156,7 @@ impl Default for Factory {
             boredom_flag: false,
             boredom_level: 0,
             boredom_msg: false,
+            entertain_cost: ENTERTAIN_COST,
 
             disorg_flag: false,
             disorg_counter: 0.0,
@@ -209,6 +213,28 @@ impl Default for Factory {
 }
 
 impl PaperClips {
+    pub fn synch_swarm(&mut self) {
+        if self.strategy.yomi < SYNCH_COST {
+            return;
+        }
+
+        self.strategy.yomi -= SYNCH_COST;
+        self.factory.disorg_flag = false;
+        self.factory.disorg_counter = 0.0;
+        self.factory.disorg_msg = false;
+    }
+
+    pub fn entertain_swarm(&mut self) {
+        if self.computational.creativity < self.factory.entertain_cost {
+            return;
+        }
+
+        self.computational.creativity -= self.factory.entertain_cost;
+        self.factory.entertain_cost += ENTERTAIN_COST;
+        self.factory.boredom_flag = false;
+        self.factory.boredom_level = 0;
+        self.factory.boredom_msg = false;
+    }
     pub fn make_factory(&mut self) {
         let factory = &mut self.factory;
         let unused_clips = &mut self.business.unused_clips;
@@ -504,7 +530,9 @@ impl PaperClips {
     }
 }
 
-#[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
+fn default_entertain_cost() -> Float { ENTERTAIN_COST }
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum SwarmStatus {
     Active = 0,
     Hungry = 1,

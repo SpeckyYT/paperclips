@@ -140,13 +140,13 @@ impl PaperClips {
     }
     /// # addProc()
     pub fn add_processors(&mut self) {
-        if self.computational.trust > 0 /* || swarmGifts > 0 */ {
+        if self.computational.trust > 0 || self.factory.swarm_gifts > 0.0 {
             let processors = &mut self.computational.processors;
             *processors += 1;
             let proc_float = *processors as Float;
             self.computational.creativity_speed = proc_float.log10() * proc_float.powf(1.1) + proc_float - 1.0;
-            if self.human_flag {
-                // swarmGifts -= 1;
+            if !self.human_flag {
+                self.factory.swarm_gifts -= 1.0;
             }
             self.console.push(match self.computational.creativity_flag {
                 false => "Processor added, operations per sec increased",
@@ -156,10 +156,10 @@ impl PaperClips {
     }
     /// # addMem()
     pub fn add_memory(&mut self) {
-        if self.computational.trust > 0 /* || swarmGifts > 0 */ {
+        if self.computational.trust > 0 || self.factory.swarm_gifts > 0.0 {
             self.computational.memory += 1;
-            if self.human_flag {
-                // swarmGifts -= 1;
+            if !self.human_flag {
+                self.factory.swarm_gifts -= 1.0;
             }
             self.console.push("Memory added, max operations increased");
         }

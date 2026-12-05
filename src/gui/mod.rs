@@ -92,9 +92,12 @@ impl App for Gui {
                     match self.paperclips.human_flag {
                         false => {
                             self.draw_creation_group(left);
-                            self.draw_wire_production_group(left);
+                            if self.paperclips.wire.production_flag && self.paperclips.end.not_dismantled(Dismantle::Swarm) {
+                                self.draw_wire_production_group(left);
+                            }
                             if self.paperclips.space.space_flag {
                                 self.draw_space_group(left);
+                                self.draw_probe_design_group(left); // TODO: RIGHT COLUMN
                             }
                         },
                         true => {
