@@ -1,3 +1,5 @@
+use std::time::Duration;
+
 use eframe::{CreationContext, Storage};
 use serde::{Deserialize, Serialize};
 
@@ -5,8 +7,8 @@ use crate::gui::Gui;
 
 const CURRENT_GAME_KEY: &str = "paperclips.current_game";
 const SAVE_SLOTS_KEY: &str = "paperclips.save_slots";
-pub(crate) const AUTOSAVE_INTERVAL: std::time::Duration =
-    std::time::Duration::from_secs(5);
+// 250 * 100ms
+pub const AUTOSAVE_INTERVAL: Duration = Duration::from_secs(25);
 
 #[derive(Clone, Serialize, Deserialize)]
 pub struct SaveFile {

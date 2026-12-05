@@ -6,7 +6,7 @@ use eframe::{
 use kittyaudio::Mixer;
 use paperclips::{PaperClips, util::number_cruncher};
 
-use crate::{gui::{groups::strategy::StrategyUiState, update::UpdateTimings}, save::SaveState};
+use crate::{gui::{groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
 pub const TEN_MS: Duration = Duration::from_millis(10);
 pub const FRAME_60FPS: Duration = Duration::from_millis(16);
@@ -54,9 +54,7 @@ impl App for Gui {
         self.persist(storage);
     }
 
-    fn auto_save_interval(&self) -> Duration {
-        crate::save::AUTOSAVE_INTERVAL
-    }
+    fn auto_save_interval(&self) -> Duration { AUTOSAVE_INTERVAL }
 
     fn ui(&mut self, ui: &mut Ui, _frame: &mut Frame) {
         egui_extras::install_image_loaders(ui.ctx());

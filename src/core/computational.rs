@@ -123,7 +123,7 @@ impl Computational {
     }
     /// # `memory * 1000`
     #[inline]
-    pub fn max_operations(&self) -> u32 {
+    pub const fn max_operations(&self) -> u32 {
         self.memory * MEM_SIZE
     }
 }

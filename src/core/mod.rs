@@ -103,20 +103,20 @@ impl PaperClips {
             self.quantum_compute_update();
         }
 
-        // update_stats();
+        // update_stats(); // TODO: dismantle
         self.manage_projects();
         // why does it happen twice lmao
         self.milestone_check();
 
         // Clip Rate Tracker
         let Business { prev_clips, clip_rate_temp, clip_rate, clips, .. } = &mut self.business;
-        if self.ticks.is_multiple_of(ticks_10ms(Duration::from_secs(1))) {
-            *clip_rate = *clip_rate_temp;
-            *clip_rate_temp = Clips::new(0);
-        } else {
+        if !self.ticks.is_multiple_of(ticks_10ms(Duration::from_secs(1))) {
             let cr = *clips - *prev_clips;
             *clip_rate_temp += cr;
             *prev_clips = *clips;
+        } else {
+            *clip_rate = *clip_rate_temp;
+            *clip_rate_temp = Clips::new(0);
         }
 
         // Stock Report
@@ -133,10 +133,12 @@ impl PaperClips {
         }
 
         // First, Explore
-        self.space.explore_universe();
+        if self.space.probe_count >= 1.0 {
+            self.space.explore_universe();
+        }
         // Then, Drones
         // if !self.human_flag && !self.space.space_flag {
-            // update_drone_buttons(); // This is managed by the GUI
+        //     update_drone_buttons(); // This is managed by the GUI
         // }
 
         if !self.human_flag {
@@ -147,12 +149,13 @@ impl PaperClips {
         }
 
         // Then Factories    
-        let fbst = if self.factory.factory_boost > 1.0 {
-            self.factory.factory_boost * self.factory.factory_level
-        } else {
-            1.0
-        };
         if self.end.not_dismantled(Dismantle::Strategy) {
+            // put this inside the if block since it doesn't need to run otherwise
+            let fbst = if self.factory.factory_boost > 1.0 {
+                self.factory.factory_boost * self.factory.factory_level
+            } else {
+                1.0
+            };
             self.clip_click((self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate).floor().as_u256());
         }
 
@@ -166,7 +169,6 @@ impl PaperClips {
             self.spawn_probes();
             self.drift();
             self.war();
-            self.ending();
         }
 
         // Auto-Clipper
@@ -195,6 +197,7 @@ impl PaperClips {
         }
 
         // Ending
+        self.ending();
 
         // lots of code
 
