@@ -82,6 +82,7 @@ impl App for Gui {
 
             ScrollArea::vertical().show(ui, |ui| {
                 ui.columns_const(|[left, middle, right]| {
+                    // #leftColumn
                     // LEFT COLUMN
                     self.draw_make_paperclip(left);
 
@@ -105,6 +106,7 @@ impl App for Gui {
                         self.draw_cheat_group(left);
                     }
 
+                    // #middleColumn
                     // MIDDLE COLUMN
                     self.draw_computational_group(middle);
                     if self.paperclips.qchips.q_flag {
@@ -114,6 +116,7 @@ impl App for Gui {
                         self.draw_projects_group(middle);
                     }
 
+                    // #rightColumn
                     // RIGHT COLUMN
                     if self.paperclips.investments.engine_flag {
                         self.draw_investments_group(right);

@@ -13,6 +13,7 @@ pub mod combat;
 pub mod cheat;
 
 impl Gui {
+    // #leftColumn
     pub fn draw_make_paperclip(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
         ui.add_enabled_ui(pc.wire.count >= Clips::new(1), |ui| {
@@ -22,6 +23,7 @@ impl Gui {
         });
     }
 
+    // #businessDiv
     pub fn draw_business_group(&mut self, ui: &mut Ui) -> InnerResponse<()> {
         let pc = &mut self.paperclips;
         
@@ -34,6 +36,7 @@ impl Gui {
                 pc.business.funds
             ));
     
+            // #revPerSecDiv
             if pc.business.rev_per_sec_flag {
                 ui.label(format!("Avg. Rev. per sec: ${:.2}", pc.business.avg_rev));
                 ui.label(format!("Avg. Clips Sold per sec: {:.0}", pc.business.avg_sales));
@@ -79,6 +82,7 @@ impl Gui {
         })
     }
     
+    // #manufacturingDiv
     pub fn draw_manufacturing_group(&mut self, ui: &mut Ui) -> InnerResponse<()> {
         let pc = &mut self.paperclips;
 
@@ -93,6 +97,7 @@ impl Gui {
     
             ui.add_space(10.0);
     
+            // #wireBuyerDiv
             if pc.wire.buyer_flag {
                 ui.horizontal(|ui| {
                     if ui.button("WireBuyer").clicked() {
@@ -114,6 +119,7 @@ impl Gui {
             });
             ui.label(format!("Cost: ${:.0}", pc.wire.cost));
     
+            // #autoClipperDiv
             if pc.business.clipper_flag {
                 ui.add_space(10.0);
     
@@ -128,6 +134,7 @@ impl Gui {
                 ui.label(format!("Cost: ${:.2}", pc.business.clipper_cost));
             }
     
+            // #megaClipperDiv
             if pc.business.mega_clipper_flag {
                 ui.add_space(10.0);
     
@@ -144,6 +151,7 @@ impl Gui {
         })
     }
     
+    // #compDiv
     pub fn draw_computational_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
@@ -170,6 +178,7 @@ impl Gui {
 
                 // #processorDisplay
                 if pc.end.not_dismantled(Dismantle::Processors) {
+                    // #memoryDisplay
                     ui.horizontal(|ui| {
                         ui.add_enabled_ui(enable_compute_trust_buttons, |ui| {
                             if ui.button("Processors").clicked() {
@@ -192,11 +201,13 @@ impl Gui {
                 ui.add_space(10.0);
     
                 ui.label(format!("Operations: {:.0}/{}", c.operations, c.max_operations()));
+                // #creativityDiv
                 ui.label(format!("Creativity: {:.0}", c.creativity));
             });
         }
     }
     
+    // #qComputing
     pub fn draw_quantum_computing_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
@@ -209,6 +220,8 @@ impl Gui {
             let size = Vec2::new((SIZE + SPACING) * activated as f32, SIZE);
             let (resp, painter) = ui.allocate_painter(size, Sense::HOVER);
             let base = resp.rect.min;
+            // #qChip0 / #qChip1 / #qChip2 / #qChip3 / #qChip4
+            // #qChip5 / #qChip6 / #qChip7 / #qChip8 / #qChip9
             for i in 0..activated {
                 let x_off = (SIZE + SPACING) * i as f32;
                 let pos = base + Vec2::new(x_off, 0.0);
@@ -236,6 +249,7 @@ impl Gui {
         });
     }
     
+    // #projectsDiv
     pub fn draw_projects_group(&mut self, ui: &mut Ui) {
         let mut requested_modal = None;
 
@@ -245,6 +259,7 @@ impl Gui {
             ui.separator();
     
             let buyable_projects = pc.projects.buyable_projects.clone().into_iter().enumerate();
+            // #projectListTop
             for (bpi, (instant, project)) in buyable_projects {
                 let affordable = (project.cost.1)(pc);
     
@@ -319,6 +334,7 @@ impl Gui {
         }
     }
     
+    // #investmentEngine
     pub fn draw_investments_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
@@ -336,6 +352,7 @@ impl Gui {
                     }
                 });
     
+            // #investmentDiv1 / #investmentDiv2
             ui.columns_const(|[left, right]| {
                 if left.button("Deposit").clicked() {
                     pc.invest_deposit();
@@ -386,10 +403,12 @@ impl Gui {
                 });
                 ui.label(format!("Level: {}", pc.investments.invest_level));
             });
+            // #investmentEngineUpgrade
             ui.label(format!("Cost: {:.0} Yomi", pc.investments.invest_upgrade_cost));
         });
     }
     
+    // #strategyEngine
     pub fn draw_strategy_group(&mut self, ui: &mut Ui) {
         ui.group(|ui| {
             ui.heading("Strategic Modeling");
@@ -410,6 +429,7 @@ impl Gui {
                 }
             });
 
+            // #tournamentLabel
             let display_text: Cow<'static, str> = match pc.strategy.tourney_report_display {
                 TourneyDisplay::RunTournament => "Pick strategy, run tournament, gain yomi".into(),
                 TourneyDisplay::Round => format!("Round: {}", pc.strategy.current_round + 1).into(),
@@ -418,12 +438,12 @@ impl Gui {
             };
             ui.label(display_text);
 
-            // tournamentStuff
-
+            // #tournamentStuff / #tournamentTable
             ui.group(|ui| {
                 let mut frame = Frame::NONE.begin(ui);
                 let f_ui = &mut frame.content_ui;
 
+                // #tournamentResultsTable
                 if self.paperclips.strategy.results_flag && !self.strategy_ui.grid_hovered {
                     self.draw_strats_results(f_ui);
                 } else {
@@ -436,12 +456,14 @@ impl Gui {
             let pc = &mut self.paperclips;
 
             ui.label(format!("Yomi: {:.0}", pc.strategy.yomi));
-            
+
+            // #tournamentManagement / #tourneyButton
             ui.add_enabled_ui(!pc.strategy.tourney_in_prog && pc.computational.operations >= pc.strategy.tourney_cost as Float, |ui| {
                 if ui.button("New Tournament").clicked() {
                     pc.new_tourney();
                 }
             });
+            // #autoTourneyControl / #autoTourneyStatusDiv
             if pc.strategy.auto_tourney_flag {
                 ui.horizontal(|ui| {
                     if ui.button("AutoTourney").clicked() {
@@ -457,6 +479,7 @@ impl Gui {
         });
     }
 
+    // #creationDiv
     pub fn draw_creation_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
@@ -464,8 +487,11 @@ impl Gui {
             ui.heading("Manufacturing");
             ui.separator();
     
+            // #factoryUpgradeDisplay
             ui.small(format!("Next Upgrade at: {} Factories", 0)); // TODO
+            // #clipsPerSecDiv
             ui.label(format!("Clips per Second: {}", 0)); // TODO
+            // #tothDiv
             ui.label(format!("Unused Clips: {}", pc.business.unused_clips));
     
             ui.add_space(10.0);
@@ -496,19 +522,24 @@ impl Gui {
                 number_cruncher(pc.factory.factory_cost.as_u256(), Some(1))
             ));
             ui.add_space(10.0);
+            // #wireTransDiv
             ui.label(format!("Wire: {} inches", pc.wire.count));
+            // #factoryDivSpace
             ui.label(format!("Factories: {}", pc.factory.factory_level));
         });
     }
 
+    // #wireProductionDiv
     pub fn draw_wire_production_group(&mut self, ui: &mut Ui) {
         ui.group(|ui| {
             ui.heading("Wire Production");
             ui.separator();
 
+            // #droneUpgradeDisplay
             ui.small(format!("Next Upgrade at: {} Drones", 0)); // TODO
 
             ui.label(format!("Available Matter: {} g", self.paperclips.space.available_matter));
+            // #mdpsDiv
             ui.label(format!("({} g per sec)", 0)); // TODO
             ui.label(format!("Acquired Matter: {} g", self.paperclips.space.acquired_matter));
             ui.label(format!("({} g per sec)", 0)); // TODO
@@ -527,10 +558,11 @@ impl Gui {
         });
     }
 
-    /// # #harvesterDiv
+    // #harvesterDiv
     pub fn draw_harvester_div(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
+        // #harvesterMultiButtons
         ui.horizontal(|ui| {
             ui.add_enabled_ui(
                 pc.factory.harvester_flag
@@ -573,10 +605,11 @@ impl Gui {
         ));
     }
 
-    /// # #wireDroneDiv
+    // #wireDroneDiv
     pub fn draw_wire_drone_div(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
+        // #wireDroneMultiButtons
         ui.horizontal(|ui| {
             ui.add_enabled_ui(
                 pc.factory.wire_drone_flag
@@ -619,7 +652,7 @@ impl Gui {
         ));
     }
 
-    /// # #spaceDiv
+    // #spaceDiv
     pub fn draw_space_group(&mut self, ui: &mut Ui) {
         ui.group(|ui| {
             ui.heading("Space Exploration");
@@ -627,6 +660,7 @@ impl Gui {
     
             ui.label(format!("{:.12}% of universe explored", 0)); // TODO
     
+            // #probeDiv
             if ui.button("Launch Probe").clicked() {
                 // TODO: makeProbe()
             }
@@ -639,19 +673,24 @@ impl Gui {
     
             ui.add_space(10.0);
     
+            // #hazardBodyCount
             ui.label(format!("Lost to hazards: ({})", 0)); // TODO
+            // #driftBodyCount
             ui.label(format!("Lost to value drift: ({})", 0)); // TODO
+            // #combatBodyCount
             ui.label(format!("Lost in combat: ({})", 0)); // TODO
             ui.separator();
             ui.label(format!("Total: {}", 0)); // TODO
     
             ui.add_space(10.0);
     
+            // #drifterDiv
             ui.label(format!("Drifters Killed: {}", 0)); // TODO
             ui.label(format!("Drifters: {}", 0)); // TODO
         });
     }
 
+    // #consoleDiv
     pub fn draw_top_console(&mut self, ui: &mut Ui) {
         if let Some(start) = self.paperclips.space.hypno_drone_event && self.long_blink(ui, start) {
             self.paperclips.space.hypno_drone_event = None;
@@ -682,6 +721,7 @@ impl Gui {
         }
     }
 
+    // #prestigeDiv
     pub fn draw_prestige(&mut self, ui: &mut Ui) {
         let pc = &self.paperclips;
         let prestige_u = pc.business.prestige_u + 1;

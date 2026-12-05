@@ -16,6 +16,7 @@ pub struct StrategyUiState {
 }
 
 impl Gui {
+    // #tournamentTable
     pub fn draw_payoff_grid(&mut self, ui: &mut Ui) {
         let strategy = &self.paperclips.strategy;
         let round = (strategy.current_round, strategy.round_counter);
@@ -47,6 +48,7 @@ impl Gui {
             ui.label(strat_v.name);
         }
 
+        // #vertPad / #vertStrat / #horizStrat
         TableBuilder::new(ui)
         .id_salt("strat_grid")
         .column(Column::remainder().at_least(75.0).at_most(125.0))
@@ -71,6 +73,8 @@ impl Gui {
             });
         });
     }
+
+    // #tournamentResultsTable
     pub fn draw_strats_results(&mut self, ui: &mut Ui) {
         for (i, &(strat, points)) in self.paperclips.strategy.strats.iter().enumerate() {
             let mut line = RichText::new(format!("{}. {}: {points}", i + 1, strat.name));

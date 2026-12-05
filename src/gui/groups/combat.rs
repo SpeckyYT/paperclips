@@ -4,6 +4,7 @@ use paperclips::combat::{BATTLE_HEIGHT, BATTLE_WIDTH, ship::Team};
 use crate::gui::Gui;
 
 impl Gui {
+    // #battleCanvasDiv
     pub fn draw_combat_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
