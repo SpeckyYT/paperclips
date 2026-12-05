@@ -1060,7 +1060,7 @@ impl Gui {
             self.draw_rng_selector_group(ui);
 
             ui.add(
-                Slider::new(&mut self.cheats.time_speed, 0.1..=1000.0)
+                Slider::new(&mut self.cheats.time_speed, 0.1..=10000.0)
                     .text("Time Speed")
                     .step_by(0.1),
             );
