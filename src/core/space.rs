@@ -33,6 +33,16 @@ pub const PROBE_REP_BASE_RATE: Float = 0.00005;
 pub const SPAWN_HARVESTER_COST: Float = 2.0 * HARVESTER_COST;
 pub const SPAWN_WIRE_DRONE_COST: Float = 2.0 * WIRE_DRONE_COST;
 
+// Mirrors the affordability checks in paperclips/docs/main2.js: spawnFactories, spawnHarvesters, and spawnWireDrones.
+fn affordable_spawn_amount(amount: Float, cost: Float, available_clips: Clips) -> Float {
+    let available_clips = available_clips.as_f64();
+    if amount * cost > available_clips {
+        (available_clips / cost).floor()
+    } else {
+        amount
+    }
+}
+
 #[derive(Debug, Clone, Copy)]
 pub enum ProbeDesign {
     Speed,
@@ -275,23 +285,31 @@ impl PaperClips {
         }
     }
     pub fn spawn_factories(&mut self) {
-        let amount = self.space.probe_count * PROBE_FAC_BASE_RATE * self.space.probe_fac;
-        let amount = amount.min(self.business.unused_clips.as_f64() / FACTORY_COST).floor();
-        self.business.unused_clips -= (amount * FACTORY_COST).as_u256();
+        let desired = self.space.probe_count * PROBE_FAC_BASE_RATE * self.space.probe_fac;
+        let amount = affordable_spawn_amount(desired, FACTORY_COST, self.business.unused_clips);
+        self.business.unused_clips -= (amount * FACTORY_COST).round().as_u256();
         self.factory.factory_level += amount;
         self.factory.update_max_levels();
     }
     pub fn spawn_harvesters(&mut self) {
-        let amount = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv;
-        let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_HARVESTER_COST).floor();
-        self.business.unused_clips -= (amount * SPAWN_HARVESTER_COST).as_u256();
+        let desired = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv;
+        let amount = affordable_spawn_amount(
+            desired,
+            SPAWN_HARVESTER_COST,
+            self.business.unused_clips,
+        );
+        self.business.unused_clips -= (amount * SPAWN_HARVESTER_COST).round().as_u256();
         self.factory.harvester_level += amount;
         self.factory.update_max_levels();
     }
     pub fn spawn_wire_drones(&mut self) {
-        let amount = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire;
-        let amount = amount.min(self.business.unused_clips.as_f64() / SPAWN_WIRE_DRONE_COST).floor();
-        self.business.unused_clips -= (amount * SPAWN_WIRE_DRONE_COST).as_u256();
+        let desired = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire;
+        let amount = affordable_spawn_amount(
+            desired,
+            SPAWN_WIRE_DRONE_COST,
+            self.business.unused_clips,
+        );
+        self.business.unused_clips -= (amount * SPAWN_WIRE_DRONE_COST).round().as_u256();
         self.factory.wire_drone_level += amount;
         self.factory.update_max_levels();
     }

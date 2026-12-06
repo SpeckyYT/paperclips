@@ -35,7 +35,7 @@ pub struct Factory {
     /// # swarmStatus
     pub swarm_status: SwarmStatus,
     /// # giftCountdown
-    pub gift_countdown: Float,
+    pub gift_countdown: Option<Float>,
     /// # giftBits
     pub gift_bits: Float,
     /// # giftBitGenerationRate
@@ -149,7 +149,7 @@ impl Default for Factory {
             swarm_gifts: 0.0,
             swarm_slider: 0.0,
             swarm_status: SwarmStatus::default(),
-            gift_countdown: GIFT_PERIOD,
+            gift_countdown: Some(GIFT_PERIOD),
             gift_bits: 0.0,
             gift_bit_generation_rate: 0.0,
 
@@ -450,7 +450,7 @@ impl PaperClips {
 
         let d = (h + w).floor();
 
-        if self.factory.gift_countdown <= 0.0 {
+        if self.factory.gift_countdown.is_some_and(|countdown| countdown <= 0.0) {
             let next_gift = (d.log10().round() * self.factory.swarm_slider / 100.0).max(1.0);
             self.factory.swarm_gifts += next_gift;
             if self.milestone_flag < 15 {
@@ -471,14 +471,15 @@ impl PaperClips {
                 SwarmStatus::None
             } else if d == 1.0 {
                 SwarmStatus::Lonely
-            } else if self.space.space_flag && self.projects.is_active(PROJECT_130) {
+            } else if self.space.space_flag && !self.projects.is_active(PROJECT_130) {
                 SwarmStatus::NoResponse
             } else if self.factory.pow_mod == 0.0 {
                 SwarmStatus::Sleeping
             } else {
                 self.factory.gift_bit_generation_rate = d.log(E as Float) * (self.factory.swarm_slider / 100.0);
                 self.factory.gift_bits += self.factory.gift_bit_generation_rate;
-                self.factory.gift_countdown = (GIFT_PERIOD - self.factory.gift_bits) / self.factory.gift_bit_generation_rate;
+                let countdown = (GIFT_PERIOD - self.factory.gift_bits) / self.factory.gift_bit_generation_rate;
+                self.factory.gift_countdown = countdown.is_finite().then_some(countdown);
                 SwarmStatus::Active
             };
     }

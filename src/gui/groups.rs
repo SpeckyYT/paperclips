@@ -245,10 +245,11 @@ impl Gui {
             if pc.factory.swarm_status == SwarmStatus::Active {
                 // #giftTimer
                 let countdown = pc.factory.gift_countdown;
-                let remaining = if countdown.is_finite() {
-                    time_cruncher(Duration::from_secs_f64(countdown.max(0.0) / 100.0))
-                } else {
-                    "Paused".to_owned()
+                let remaining = match countdown {
+                    Some(countdown) if countdown.is_finite() => {
+                        time_cruncher(Duration::from_secs_f64(countdown.max(0.0) / 100.0))
+                    }
+                    _ => "Paused".to_owned(),
                 };
                 ui.label(format!("Next gift in {remaining}"));
             }
@@ -577,35 +578,40 @@ impl Gui {
             ui.add_space(10.0);
     
             // #factoryDiv
-            ui.horizontal(|ui| {
-                ui.add_enabled_ui(
-                    pc.factory.factory_flag
-                        && pc.business.unused_clips >= pc.factory.factory_cost.as_u256(),
-                    |ui| {
-                        if ui.button("Clip Factory").clicked() {
-                            pc.make_factory();
-                        }
-                    },
-                );
-                ui.label(pc.factory.factory_level.to_string());
-            });
-            {
-                let resp = ui.button("Disassemble All");
-                if resp.clicked() {
-                    pc.factory_reboot();
+            if pc.factory.factory_flag && !pc.space.space_flag {
+                ui.horizontal(|ui| {
+                    ui.add_enabled_ui(
+                        pc.business.unused_clips >= pc.factory.factory_cost.as_u256(),
+                        |ui| {
+                            if ui.button("Clip Factory").clicked() {
+                                pc.make_factory();
+                            }
+                        },
+                    );
+                    ui.label(format!("{:.0}", pc.factory.factory_level));
+                });
+                {
+                    let resp = ui.button("Disassemble All");
+                    if resp.clicked() {
+                        pc.factory_reboot();
+                    }
+                    resp.on_hover_text(number_cruncher(pc.factory.factory_level.as_u256(), Some(1)));
                 }
-                resp.on_hover_text(number_cruncher(pc.factory.factory_level.as_u256(), Some(1)));
+                ui.add_space(10.0);
+                ui.label(format!(
+                    "Cost: {} clips",
+                    number_cruncher(pc.factory.factory_cost.as_u256(), Some(1))
+                ));
+                ui.add_space(10.0);
             }
-            ui.add_space(10.0);
-            ui.label(format!(
-                "Cost: {} clips",
-                number_cruncher(pc.factory.factory_cost.as_u256(), Some(1))
-            ));
-            ui.add_space(10.0);
             // #wireTransDiv
-            ui.label(format!("Wire: {} inches", pc.wire.count));
+            if !pc.wire.production_flag || pc.end.is_dismantled(Dismantle::Swarm) {
+                ui.label(format!("Wire: {} inches", pc.wire.count));
+            }
             // #factoryDivSpace
-            ui.label(format!("Factories: {}", pc.factory.factory_level));
+            if pc.space.space_flag && pc.end.not_dismantled(Dismantle::Factories) {
+                ui.label(format!("Factories: {:.0}", pc.factory.factory_level));
+            }
         });
     }
 
@@ -659,8 +665,8 @@ impl Gui {
                 }
                 true => {
                     // #droneDivSpace
-                    ui.label(format!("Harvester Drones: {}", self.paperclips.factory.harvester_level));
-                    ui.label(format!("Wire Drones: {}", self.paperclips.factory.wire_drone_level));
+                    ui.label(format!("Harvester Drones: {:.0}", self.paperclips.factory.harvester_level));
+                    ui.label(format!("Wire Drones: {:.0}", self.paperclips.factory.wire_drone_level));
                 }
             }
         });
