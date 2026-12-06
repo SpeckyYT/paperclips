@@ -341,11 +341,11 @@ impl PaperClips {
         }
 
         // Probes Cost Clips
-        let next_gen = next_gen.min((self.business.unused_clips / PROBE_COST).as_f64());
+        let next_gen = next_gen.as_u256().min(self.business.unused_clips / PROBE_COST);
 
-        self.business.unused_clips -= next_gen.as_u256() * PROBE_COST;
+        self.business.unused_clips = self.business.unused_clips.saturating_sub(next_gen * PROBE_COST);
 
-        self.space.probe_descendents += next_gen;
-        self.space.probe_count += next_gen;
+        self.space.probe_descendents += next_gen.as_f64();
+        self.space.probe_count += next_gen.as_f64();
     }
 }

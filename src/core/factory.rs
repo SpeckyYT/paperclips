@@ -498,7 +498,7 @@ impl PaperClips {
             mtr *= (200.0 - self.factory.swarm_slider) / 100.0;
             mtr = mtr.min(self.space.available_matter.as_f64());
 
-            self.space.available_matter -= mtr.as_u256();
+            self.space.available_matter = self.space.available_matter.saturating_sub(mtr.as_u256());
             self.space.acquired_matter += mtr;
 
             mtr

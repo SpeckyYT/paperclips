@@ -8,6 +8,10 @@ use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
 
+// 25 seems to be the right amount of digits.
+// When starting space exploration: "0.0000000000000000000000006% of universe explored"
+const UNIVERSE_PERCENTAGE_DECIMAL_PLACES: u32 = 25;
+
 pub mod strategy;
 pub mod combat;
 pub mod cheat;
@@ -960,8 +964,17 @@ impl Gui {
             ui.heading("Space Exploration");
             ui.separator();
     
-            let colonized = pc.space.found_matter.as_f64() / TOTAL_MATTER.as_f64() * 100.0;
-            ui.label(format!("{colonized:.12}% of universe explored"));
+            let percentage_scale = Clips::new(10u128.pow(UNIVERSE_PERCENTAGE_DECIMAL_PLACES));
+            let explored = pc.space.found_matter.min(TOTAL_MATTER);
+            // TOTAL_MATTER is exactly divisible by this scale; divide first to avoid U256 overflow.
+            let matter_per_percentage_unit = TOTAL_MATTER / (Clips::new(100) * percentage_scale);
+            let colonized_scaled = explored / matter_per_percentage_unit;
+            let colonized_whole = colonized_scaled / percentage_scale;
+            let colonized_fraction = colonized_scaled % percentage_scale;
+            ui.label(format!(
+                "{colonized_whole}.{colonized_fraction:0width$}% of universe explored",
+                width = UNIVERSE_PERCENTAGE_DECIMAL_PLACES as usize
+            ));
     
             // #probeDiv
             ui.add_enabled_ui(pc.business.unused_clips > PROBE_COST, |ui| {
