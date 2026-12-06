@@ -20,6 +20,7 @@ pub const GRID_HEIGHT: usize = BATTLE_HEIGHT / GRID_SCALE; // 15
 pub const GRID_SCALE: usize = 10;
 pub const PROBE_COMBAT_BASE_RATE: Float = 0.15;
 pub const DEATH_THRESHOLD: Float = 0.5;
+pub const DRIFTER_COMBAT: Float = 1.75;
 
 pub const DEFAULT_BATTLENAME: &str = "Durenstein 1";
 pub const THRENODY_START: &str = "Threnody for the Heroes of";
@@ -106,17 +107,25 @@ impl Default for Combat {
 
 impl PaperClips {
     pub fn update_combat(&mut self) {
-        // clear_frame(); // handled by GUI
-        let mut grid = self.combat.create_grid();
-        self.combat.move_ships(&grid);
-        self.do_combat(&mut grid);
+        if !self.combat.ships.is_empty() {
+            let grid = self.combat.create_grid();
+            self.combat.move_ships(&grid);
+        }
+
+        if self.combat.battles {
+            let mut grid = self.combat.create_grid();
+            self.do_combat(&mut grid);
+            self.check_for_battle_end();
+        }
     }
     #[inline]
     pub fn war(&mut self) {
         self.check_for_battles();
     }
     pub fn check_for_battles(&mut self) {
-        if self.space.drifter_count > WAR_TRIGGER && self.space.probe_count > 0.0 && !self.combat.battles
+        if self.space.drifter_count > WAR_TRIGGER
+            && self.space.probe_count > 0.0
+            && !self.combat.battles
             && self.rng.random_bool(0.5, true) {
                 self.combat.battle_flag = true;
                 self.create_battle();
@@ -127,6 +136,8 @@ impl PaperClips {
         let space = &mut self.space;
         let rng = &mut self.rng;
 
+        combat.honor_count = false;
+        combat.honor_reward = 0;
         combat.unit_size = (space.probe_count.min(space.drifter_count) / 100.0).max(1.0);
 
         let rr = (rng.random_float(false) * space.drifter_count).max(1.0);
@@ -143,6 +154,8 @@ impl PaperClips {
         combat.max_ships.1 = (rr / 1000000.0).ceil().min(200.0) as u8;
 
         combat.update_battle_name(rng);
+        combat.battle_restart(rng);
+        combat.battles = true;
     }
     pub fn check_for_battle_end(&mut self) {
         let combat = &mut self.combat;
@@ -155,7 +168,8 @@ impl PaperClips {
                     (0, _) => { // LOST
                         if !combat.honor_count {
                             combat.bonus_honor = 0;
-                            combat.honor -= combat.max_ships.0 as Honor;
+                            combat.honor_reward = combat.max_ships.0 as Honor;
+                            combat.honor = combat.honor.saturating_sub(combat.honor_reward);
                             combat.honor_count = true;
                         }
                         if let BattleName::Name(name) = combat.battle_name {
@@ -164,17 +178,18 @@ impl PaperClips {
                     }
                     (_, 0) => { // WIN
                         if !combat.honor_count {
-                            let honor_reward = combat.max_ships.1 as Honor + combat.bonus_honor;
-                            combat.honor += honor_reward;
+                            combat.honor_reward = combat.max_ships.1 as Honor + combat.bonus_honor;
+                            combat.honor += combat.honor_reward;
+                            if self.projects.is_active(PROJECT_134) {
+                                combat.bonus_honor += 10;
+                            }
+                            combat.honor_count = true;
                         }
-                        if self.projects.is_active(PROJECT_134) {
-                            combat.bonus_honor += 10;
-                        }
-                        combat.honor_count = true;
                     }
                     _ => unreachable!()
                 }
             }
+            combat.battle_end_delay = combat.battle_end_delay.saturating_add(1);
         } else if combat.ship_count.0 <= 4 || combat.ship_count.1 <= 4 {
             combat.battle_clock += 1;
             if combat.battle_clock > 2000 {
@@ -195,8 +210,8 @@ impl PaperClips {
         let space = &mut self.space;
         let combat = &mut self.combat;
 
-        let px = space.probe_count * PROBE_COMBAT_BASE_RATE;
-        let dx = space.drifter_count;
+        let px = space.probe_combat * PROBE_COMBAT_BASE_RATE;
+        let dx = DRIFTER_COMBAT;
 
         let ooda = if combat.attack_speed_flag { space.probe_speed * 0.2 } else { 0.0 };
 
@@ -204,10 +219,10 @@ impl PaperClips {
             // First Check if there are enough ships in this cell to do combat
             if cell.ships.len() < 2 { continue }
 
-            let mut teams = (0, 0);
+            let mut teams: (u8, u8) = (0, 0);
 
             // Now count how many ships for each team in this cell;
-            for s in cell.ships.iter().filter(|s| s.status == Status::Alive) {
+            for (_, s) in cell.ships.iter().filter(|(_, s)| s.status == Status::Alive) {
                 let team = match s.team {
                     Team::Left => &mut teams.0,
                     Team::Right => &mut teams.1,
@@ -219,7 +234,7 @@ impl PaperClips {
             // now we have at least one ship of each team in this cell. 
             // roll a weighted die to see if each ship gets killed
 
-            for s in &mut cell.ships {
+            for (ship_index, s) in &mut cell.ships {
                 let (dice_roll, death_threshold) = match s.team {
                     Team::Left => (
                         self.rng.random_float(true) * dx
@@ -227,7 +242,7 @@ impl PaperClips {
                         DEATH_THRESHOLD + ooda,
                     ),
                     Team::Right => (
-                        self.rng.random_float(false) * px + space.probe_count * 0.1
+                        (self.rng.random_float(false) * px + space.probe_combat * 0.1)
                             * (teams.0 as Float / teams.1 as Float) * 0.5,
                         DEATH_THRESHOLD,
                     ),
@@ -235,15 +250,16 @@ impl PaperClips {
 
                 if dice_roll > death_threshold {
                     s.status = Status::Dead(0);
+                    combat.ships[*ship_index].status = Status::Dead(0);
                     let (count, collector) = match s.team {
                         Team::Left => {
-                            teams.0 -= 1;
-                            combat.ship_count.0 -= 1;
+                            teams.0 = teams.0.saturating_sub(1);
+                            combat.ship_count.0 = combat.ship_count.0.saturating_sub(1);
                             (&mut space.probe_count, &mut space.probes_lost_combat)
                         }
                         Team::Right => {
-                            teams.1 -= 1;
-                            combat.ship_count.1 -= 1;
+                            teams.1 = teams.1.saturating_sub(1);
+                            combat.ship_count.1 = combat.ship_count.1.saturating_sub(1);
                             (&mut space.drifter_count, &mut space.drifters_killed)
                         }
                     };
@@ -309,12 +325,12 @@ impl Combat {
     pub fn create_grid(&mut self) -> Grid {
         let mut grid = array::from_fn(|_| array::from_fn(|_| Cell::default()));
         // Update Grid cells with ships in each cell
-        for s in &mut self.ships {
+        for (ship_index, s) in self.ships.iter_mut().enumerate() {
             if s.status != Status::Alive { continue }
             // figure out which grid cell the ship is in
             s.gx = ((s.x / GRID_SCALE as Float) as usize).clamp(0, GRID_WIDTH - 1);
             s.gy = ((s.y / GRID_SCALE as Float) as usize).clamp(0, GRID_HEIGHT - 1);
-            grid[s.gx][s.gy].ships.push(*s);
+            grid[s.gx][s.gy].ships.push((ship_index, *s));
         }
         grid
     }
@@ -345,5 +361,41 @@ pub struct Pos {
 
 #[derive(Debug, Clone, Default)]
 pub struct Cell {
-    pub ships: Vec<Ship>,
+    pub ships: Vec<(usize, Ship)>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn creating_a_battle_initializes_ships_and_can_update_them() {
+        let mut pc = PaperClips::default();
+        pc.rng.rng_kind = crate::rng::RngKind::SM64Rng(0x1234);
+        pc.space.probe_count = 500_000_000.0;
+        pc.space.drifter_count = 500_000_000.0;
+
+        pc.create_battle();
+
+        assert!(pc.combat.battles);
+        assert_eq!(
+            pc.combat.ships.len(),
+            usize::from(pc.combat.max_ships.0) + usize::from(pc.combat.max_ships.1)
+        );
+        assert!(pc.combat.ships.iter().all(|ship| {
+            ship.x >= 0.0
+                && ship.x <= BATTLE_WIDTH as Float
+                && ship.y >= 0.0
+                && ship.y <= BATTLE_HEIGHT as Float
+        }));
+
+        let initial_probe_ships = pc.combat.ship_count.0;
+        for _ in 0..5_000 {
+            pc.update_combat();
+        }
+        assert!(
+            pc.combat.ship_count.0 < initial_probe_ships,
+            "probe ships should take casualties during a sustained battle"
+        );
+    }
 }

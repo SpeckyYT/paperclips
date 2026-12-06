@@ -4,7 +4,7 @@ use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use kittyaudio::Mixer;
-use paperclips::{PaperClips, end::Dismantle, project::PROJECT_127, util::number_cruncher};
+use paperclips::{PaperClips, end::Dismantle, project::{PROJECT_121, PROJECT_127}, util::number_cruncher};
 
 use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
@@ -131,7 +131,18 @@ impl App for Gui {
                         self.draw_strategy_group(right);
                     }
 
-                    // self.draw_combat_group(right); // TODO
+                    if self.paperclips.combat.battle_flag && !(
+                        self.paperclips.end.is_dismantled(Dismantle::Probes)
+                        && self.paperclips.end.timer1 >= 175
+                    ) {
+                        self.draw_combat_group(right);
+                    }
+                    if self.paperclips.projects.is_active(PROJECT_121) && !(
+                        self.paperclips.end.is_dismantled(Dismantle::Probes)
+                        && self.paperclips.end.timer1 >= 190
+                    ) {
+                        self.draw_honor_group(right);
+                    }
 
                     if !self.paperclips.space.space_flag && self.paperclips.projects.is_active(PROJECT_127) {
                         self.draw_power_group(right);

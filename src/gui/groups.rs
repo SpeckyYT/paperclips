@@ -3,7 +3,7 @@ use std::{borrow::Cow, time::{Duration, Instant}};
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -811,18 +811,39 @@ impl Gui {
             });
         }
 
-        if !(pc.end.is_dismantled(Dismantle::Probes) && pc.end.timer1 >= 50) {
-            ui.add_enabled_ui(
-                pc.strategy.yomi >= pc.space.probe_trust_cost
-                    && pc.space.probe_trust < pc.space.max_trust,
-                |ui| {
-                    if ui.button("Increase Probe Trust").clicked() {
-                        pc.increase_probe_trust();
-                    }
-                },
-            );
-            ui.label(format!("Cost: {:.0} yomi", pc.space.probe_trust_cost));
-        }
+        let probes_dismantled = pc.end.is_dismantled(Dismantle::Probes);
+        let probe_trust_visible = !(probes_dismantled && pc.end.timer1 >= 50);
+        let max_trust_visible = pc.projects.is_active(PROJECT_121) && !(probes_dismantled && pc.end.timer1 >= 100);
+
+        ui.horizontal(|ui| {
+            if probe_trust_visible {
+                ui.vertical(|ui| {
+                    ui.add_enabled_ui(
+                        pc.strategy.yomi >= pc.space.probe_trust_cost
+                            && pc.space.probe_trust < pc.space.max_trust,
+                        |ui| {
+                            if ui.button("Increase Probe Trust").clicked() {
+                                pc.increase_probe_trust();
+                            }
+                        },
+                    );
+                    ui.label(format!("Cost: {:.0} yomi", pc.space.probe_trust_cost));
+                });
+            }
+            if max_trust_visible {
+                ui.vertical(|ui| {
+                    ui.add_enabled_ui(
+                        pc.combat.honor as Float >= pc.space.probe_trust_cost,
+                        |ui| {
+                            if ui.button("Increase Max Trust").clicked() {
+                                pc.increase_probe_trust();
+                            }
+                        },
+                    );
+                    ui.label(format!("Cost: {:.0} honor", pc.combat.honor));
+                });
+            }
+        });
     }
 
     fn draw_probe_design_row(
@@ -1017,15 +1038,17 @@ impl Gui {
     
             ui.add_space(10.0);
     
-            // #drifterDiv
-            ui.label(format!(
-                "Drifters Killed: {}",
-                number_cruncher(pc.space.drifters_killed.floor().as_u256(), Some(1))
-            ));
-            ui.label(format!(
-                "Drifters: {}",
-                number_cruncher(pc.space.drifter_count.floor().as_u256(), Some(1))
-            ));
+            if pc.combat.battle_flag {
+                // #drifterDiv
+                ui.label(format!(
+                    "Drifters Killed: {}",
+                    number_cruncher(pc.space.drifters_killed.floor().as_u256(), Some(1))
+                ));
+                ui.label(format!(
+                    "Drifters: {}",
+                    number_cruncher(pc.space.drifter_count.floor().as_u256(), Some(1))
+                ));
+            }
         });
     }
 

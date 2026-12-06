@@ -79,7 +79,7 @@ pub fn number_cruncher(number: Clips, decimals: Option<u8>) -> String {
             'a: {
                 $(
                     let threshold = Clips::new(10).pow($exp);
-                    if number > threshold {
+                    if number >= threshold {
                         number /= threshold;
                         break 'a $name; 
                     }

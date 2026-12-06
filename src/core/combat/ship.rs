@@ -1,4 +1,4 @@
-use crate::{Float, combat::{BATTLE_HEIGHT, BATTLE_WIDTH, GRID_WIDTH, Grid, Pos}, rng::PCRng};
+use crate::{Float, combat::{BATTLE_HEIGHT, BATTLE_WIDTH, GRID_HEIGHT, GRID_WIDTH, Grid, Pos}, rng::PCRng};
 use serde::{Deserialize, Serialize};
 
 /// # battleMAXSPEED
@@ -21,8 +21,8 @@ pub struct Ship {
 impl Ship {
     pub fn new_rng(team: Team, rng: &mut PCRng) -> Self {
         let x_offset = match team { Team::Left => 0.0, Team::Right => 0.8 };
-        let x = (rng.random_float_no_best() * 0.2 + x_offset) * GRID_WIDTH as Float;
-        let y = rng.random_float_no_best();
+        let x = (rng.random_float_no_best() * 0.2 + x_offset) * BATTLE_WIDTH as Float;
+        let y = rng.random_float_no_best() * BATTLE_HEIGHT as Float;
         let vx_dir = match team { Team::Left => 1.0, Team::Right => -1.0 };
         let vx = vx_dir * rng.random_float_no_best() * MAX_SPEED;
         let vy = rng.random_float_no_best() - 0.5;
@@ -42,12 +42,12 @@ impl Ship {
         self.vx += (centroid.x - self.x) * CENTROID_ACCEL;
         self.vy += (centroid.y - self.y) * CENTROID_ACCEL;
         
-        for x in self.gx - 1..BATTLE_WIDTH.min(self.gx + 2) {
-            for y in self.gy - 1..BATTLE_HEIGHT.min(self.gy + 2) {
+        for x in self.gx.saturating_sub(1)..=(self.gx + 1).min(GRID_WIDTH - 1) {
+            for y in self.gy.saturating_sub(1)..=(self.gy + 1).min(GRID_HEIGHT - 1) {
                 let cell = &grid[x][y];
                 if cell.ships.len() < 2 { continue }
                 let mut teammates_considered: u8 = 0;
-                for othership in &cell.ships {
+                for (_, othership) in &cell.ships {
                     if matches!(othership.status, Status::Dead(_)) { continue }
                     
                     if othership.team == self.team {
