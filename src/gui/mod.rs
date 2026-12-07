@@ -3,10 +3,9 @@ use std::time::Duration;
 use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
-use kittyaudio::Mixer;
 use paperclips::{PaperClips, end::Dismantle, project::{PROJECT_121, PROJECT_127}, util::number_cruncher};
 
-use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
+use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, threnody::Threnody, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
 pub const TEN_MS: Duration = Duration::from_millis(10);
 pub const FRAME_60FPS: Duration = Duration::from_millis(16);
@@ -24,7 +23,7 @@ pub struct Gui {
 
     update_timings: UpdateTimings,
 
-    audio_mixer: Mixer,
+    threnody: Threnody,
     
     strategy_ui: StrategyUiState,
     pending_project_modal: Option<usize>,
@@ -39,11 +38,7 @@ impl Default for Gui {
             
             update_timings: UpdateTimings::default(),
 
-            audio_mixer: {
-                let mixer = Mixer::new();
-                mixer.init();
-                mixer
-            },
+            threnody: Threnody::default(),
             
             strategy_ui: StrategyUiState::default(),
             pending_project_modal: None,
@@ -88,7 +83,6 @@ impl App for Gui {
                     // #leftColumn
                     // LEFT COLUMN
                     self.draw_make_paperclip(left);
-
                     match self.paperclips.human_flag {
                         false => {
                             self.draw_creation_group(left);
