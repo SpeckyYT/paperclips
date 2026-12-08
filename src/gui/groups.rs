@@ -1157,10 +1157,6 @@ impl Gui {
             if ui.button("Free Prestige S").clicked() {
                 pc.cheat_prestige_s();
             }
-            if ui.button("Set Battle Number 1 to 7").clicked() {
-                // TODO:
-                // self.set_b()
-            }
             if ui.button("Set Avail Matter to 0").clicked() {
                 pc.zero_matter();
             }

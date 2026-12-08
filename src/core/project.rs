@@ -515,7 +515,16 @@ projects! {
             pc.human_flag = false;
             // nanoWire = wire; // this seems to be useless
 
-            // TODO: check what the flip the `document.stuff()` do
+            for project in [PROJECT_219, PROJECT_40B] {
+                pc.projects
+                    .buyable_projects
+                    .retain(|(_, buyable)| **buyable != project);
+                let status = pc.projects.status_mut(project);
+                if *status == Buyable {
+                    *status = Locked;
+                }
+            }
+
             pc.space.hypno_drone_event = Some(Instant::now());
 
             pc.console.push("Releasing the HypnoDrones");
@@ -682,7 +691,8 @@ projects! {
     PROJECT_40B {
         title: "Another Token of Goodwill...",
         description: "Another small gift to the supervisors. (+1 Trust)",
-        trigger: |pc| pc.projects.is_active(PROJECT_40) && pc.computational.trust < 100,
+        // pc.human_flag is checked so that it doesn't run again after getting deleted by PROJECT_35
+        trigger: |pc| pc.human_flag && pc.projects.is_active(PROJECT_40) && pc.computational.trust < 100,
         cost: (
             |pc| format!("(${})", pc.projects.bribe),
             |pc| pc.business.funds >= pc.projects.bribe,
@@ -1354,4 +1364,5 @@ const fn req_trust(trust: i32) -> impl Fn(&PaperClips) -> bool {
 #[inline(always)]
 const fn req_yomi(yomi: Float) -> impl Fn(&PaperClips) -> bool {
     move |pc| pc.strategy.yomi >= yomi
+}
 }

@@ -38,8 +38,6 @@ impl PaperClips {
     pub fn cheat_prestige_s(&mut self) {
         self.computational.prestige_s += 1;
     }
-    // // `setB`? what?
-    // pub fn set_b(&mut self) {}
 
     pub fn zero_matter(&mut self) {
         self.space.available_matter = Clips::new(0);
