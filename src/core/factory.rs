@@ -281,7 +281,7 @@ impl PaperClips {
 
         factory.update_max_levels();
         factory.update_wire_drone_prices();
-        // TODO: check `updateUpgrades()`
+        // `updateUpgrades()` handled by GUI
     }
 
     pub fn make_harvester(&mut self, amount: u32) {

@@ -85,11 +85,15 @@ impl App for Gui {
                     self.draw_make_paperclip(left);
                     match self.paperclips.human_flag {
                         false => {
-                            self.draw_creation_group(left);
+                            if self.paperclips.end.timer6 < 250 {
+                                self.draw_creation_group(left);
+                            }
                             if self.paperclips.wire.production_flag && self.paperclips.end.not_dismantled(Dismantle::Swarm) {
                                 self.draw_wire_production_group(left);
                             }
-                            if self.paperclips.space.space_flag {
+                            if self.paperclips.space.space_flag && !(
+                                self.paperclips.end.is_dismantled(Dismantle::Probes) && self.paperclips.end.timer1 >= 150
+                            ) {
                                 self.draw_space_group(left);
                                 self.draw_probe_design_group(left); // TODO: RIGHT COLUMN
                             }
@@ -108,11 +112,20 @@ impl App for Gui {
 
                     // #middleColumn
                     // MIDDLE COLUMN
-                    self.draw_computational_group(middle);
+                    if self.paperclips.end.not_dismantled(Dismantle::Memory) {
+                        self.draw_computational_group(middle);
+                    }
+                    if self.paperclips.factory.swarm_flag && !(
+                        self.paperclips.end.is_dismantled(Dismantle::Swarm) && self.paperclips.end.timer2 >= 150
+                    ) {
+                        self.draw_swarm_slider_group(middle);
+                    }
                     if self.paperclips.qchips.q_flag {
                         self.draw_quantum_computing_group(middle);
                     }
-                    if self.paperclips.projects.flag {
+                    if self.paperclips.projects.flag
+                        && self.paperclips.end.not_dismantled(Dismantle::Memory)
+                    {
                         self.draw_projects_group(middle);
                     }
 
@@ -121,7 +134,9 @@ impl App for Gui {
                     if self.paperclips.investments.engine_flag {
                         self.draw_investments_group(right);
                     }
-                    if self.paperclips.strategy.engine_flag {
+                    if self.paperclips.strategy.engine_flag
+                        && self.paperclips.end.not_dismantled(Dismantle::Strategy)
+                    {
                         self.draw_strategy_group(right);
                     }
 

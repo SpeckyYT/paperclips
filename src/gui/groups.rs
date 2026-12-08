@@ -281,10 +281,18 @@ impl Gui {
                 _ => {}
             }
 
-            // #swarmSlider
+        });
+    }
+
+    // #swarmSliderDiv
+    pub fn draw_swarm_slider_group(&mut self, ui: &mut Ui) {
+        ui.group(|ui| {
             ui.horizontal(|ui| {
                 ui.label("Work");
-                ui.add(Slider::new(&mut pc.factory.swarm_slider, 0.0..=200.0).show_value(false));
+                ui.add(
+                    Slider::new(&mut self.paperclips.factory.swarm_slider, 0.0..=200.0)
+                        .show_value(false),
+                );
                 ui.label("Think");
             });
         });
@@ -314,8 +322,10 @@ impl Gui {
                 painter.rect_filled(rect, CornerRadius::ZERO, color);
             }
             ui.horizontal(|ui| {
-                if ui.button("Compute").clicked() {
-                    pc.quantum_compute();
+                if pc.end.not_dismantled(Dismantle::Quantum) {
+                    if ui.button("Compute").clicked() {
+                        pc.quantum_compute();
+                    }
                 }
                 let text = match pc.qchips.qops {
                     Some(qops) => format!("qOps: {qops:.0}"),
@@ -574,10 +584,14 @@ impl Gui {
             if let Some(next_upgrade) = pc.factory.next_factory_upgrade() {
                 ui.small(format!("Next Upgrade at: {} Factories", next_upgrade));
             }
-            // #clipsPerSecDiv
-            ui.label(format!("Clips per Second: {}", 0)); // TODO
-            // #tothDiv
-            ui.label(format!("Unused Clips: {}", pc.business.unused_clips));
+            if pc.end.not_dismantled(Dismantle::Factories) {
+                // #clipsPerSecDiv
+                ui.label(format!("Clips per Second: {}", 0)); // TODO
+                // #tothDiv
+                if pc.projects.toth_flag() {
+                    ui.label(format!("Unused Clips: {}", pc.business.unused_clips));
+                }
+            }
     
             ui.add_space(10.0);
     
