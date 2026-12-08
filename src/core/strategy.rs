@@ -308,11 +308,16 @@ impl Strategy {
     pub fn calc_payoff(&mut self, hm: Move, vm: Move) {
         let (hv, vv) = self.grid.get_values(hm, vm);
 
-        // TODO: optimize this stuff
-        let h = self.get_strat(self.fight.0.index);
-        h.1 += hv as u16;
-        let v = self.get_strat(self.fight.1.index);
-        v.1 += vv as u16;
+        [(self.fight.0.index, hv), (self.fight.1.index, vv)].into_iter().for_each(|(index, points)| {
+            let strat_index = self.strats.get(index)
+                .filter(|(strat, _)| strat.index == index)
+                .map(|_| index)
+                .or_else(|| self.strats.iter().position(|s| s.0.index == index));
+
+            if let Some(strat_index) = strat_index {
+                self.strats[strat_index].1 += points as u16;
+            }
+        });
     }
 }
 
