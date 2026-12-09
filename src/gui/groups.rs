@@ -586,7 +586,10 @@ impl Gui {
             }
             if pc.end.not_dismantled(Dismantle::Factories) {
                 // #clipsPerSecDiv
-                ui.label(format!("Clips per Second: {}", 0)); // TODO
+                ui.label(format!(
+                    "Clips per Second: {}",
+                    number_cruncher(pc.business.clip_rate, None)
+                ));
                 // #tothDiv
                 if pc.projects.toth_flag() {
                     ui.label(format!("Unused Clips: {}", pc.business.unused_clips));

@@ -73,12 +73,14 @@ impl PaperClips {
         }
     }
     pub fn buy_project(&mut self, bpi: usize) {
-        let (_, project) = self.projects.buyable_projects[bpi];
-        let pi = project.index;
-        if project.cost.1(self) {
-            self.projects.buyable_projects.remove(bpi);
-            self.projects.statuses[pi] = Bought;
-            (project.effect)(self);
+        if let Some((_, project)) = self.projects.buyable_projects.get(bpi) {
+            let project = *project;
+            let pi = project.index;
+            if project.cost.1(self) {
+                self.projects.buyable_projects.remove(bpi);
+                self.projects.statuses[pi] = Bought;
+                (project.effect)(self);
+            }
         }
     }
 }
@@ -1364,5 +1366,4 @@ const fn req_trust(trust: i32) -> impl Fn(&PaperClips) -> bool {
 #[inline(always)]
 const fn req_yomi(yomi: Float) -> impl Fn(&PaperClips) -> bool {
     move |pc| pc.strategy.yomi >= yomi
-}
 }
