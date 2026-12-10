@@ -112,22 +112,11 @@ impl App for Gui {
 
                     // #middleColumn
                     // MIDDLE COLUMN
-                    if self.paperclips.end.not_dismantled(Dismantle::Memory) {
-                        self.draw_computational_group(middle);
-                    }
-                    if self.paperclips.factory.swarm_flag && !(
-                        self.paperclips.end.is_dismantled(Dismantle::Swarm) && self.paperclips.end.timer2 >= 150
-                    ) {
-                        self.draw_swarm_slider_group(middle);
-                    }
-                    if self.paperclips.qchips.q_flag {
-                        self.draw_quantum_computing_group(middle);
-                    }
-                    if self.paperclips.projects.flag
-                        && self.paperclips.end.not_dismantled(Dismantle::Memory)
-                    {
-                        self.draw_projects_group(middle);
-                    }
+                    self.draw_computational_group(middle);
+                    self.draw_swarm_computing_group(middle);
+                    self.draw_swarm_slider_group(middle);
+                    self.draw_quantum_computing_group(middle);
+                    self.draw_projects_group(middle);
 
                     // #rightColumn
                     // RIGHT COLUMN

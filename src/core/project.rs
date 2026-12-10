@@ -512,7 +512,7 @@ projects! {
         trigger: |pc| pc.projects.is_active(PROJECT_70),
         cost: ("(100 Trust)", |pc| req_trust(100)(pc)),
         effect: |pc| {
-            pc.computational.trust = 0;
+            pc.computational.trust = 0; // was `-= 100` in the original code, but I set it to 0 so that we remedy some potential bugs
             pc.business.mega_clipper_level = 0.0;
             pc.human_flag = false;
             // nanoWire = wire; // this seems to be useless

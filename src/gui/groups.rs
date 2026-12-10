@@ -159,40 +159,42 @@ impl Gui {
     pub fn draw_computational_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
-        if pc.computational.comp_flag {
-            ui.group(|ui| {
-                let c = &pc.computational;
-    
-                ui.heading("Computational Resources");
-                ui.separator();
+        if !pc.computational.comp_flag || pc.end.is_dismantled(Dismantle::Memory) { return }
 
-                // #trustDiv
-                if pc.human_flag {
-                    ui.label(format!("Trust: {}", c.trust));
-                    ui.label(format!("+1 Trust at: {} clips", c.next_trust));
-                    ui.add_space(10.0);
-                }
+        ui.group(|ui| {
+            let c = &pc.computational;
 
-                // #swarmGiftDiv
-                if pc.factory.swarm_flag && !(pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 50) {
-                    ui.label(format!("Swarm Gifts: {:.0}", pc.factory.swarm_gifts));
-                }
-    
-                let enable_compute_trust_buttons =
-                    c.trust > c.processors as i32 + c.memory as i32 || pc.factory.swarm_gifts > 0.0;
+            ui.heading("Computational Resources");
+            ui.separator();
 
-                // #processorDisplay
-                if pc.end.not_dismantled(Dismantle::Processors) {
-                    // #memoryDisplay
-                    ui.horizontal(|ui| {
-                        ui.add_enabled_ui(enable_compute_trust_buttons, |ui| {
-                            if ui.button("Processors").clicked() {
-                                pc.add_processors();
-                            }
-                        });
-                        ui.label(pc.computational.processors.to_string());
+            // #trustDiv
+            if pc.human_flag {
+                ui.label(format!("Trust: {}", c.trust));
+                ui.label(format!("+1 Trust at: {} clips", c.next_trust));
+                ui.add_space(10.0);
+            }
+
+            // #swarmGiftDiv
+            if pc.factory.swarm_flag && !(pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 50) {
+                ui.label(format!("Swarm Gifts: {:.0}", pc.factory.swarm_gifts));
+            }
+
+            let enable_compute_trust_buttons =
+                c.trust > c.processors as i32 + c.memory as i32 || pc.factory.swarm_gifts > 0.0;
+
+            // #processorDisplay
+            if pc.end.not_dismantled(Dismantle::Processors) {
+                // #memoryDisplay
+                ui.horizontal(|ui| {
+                    ui.add_enabled_ui(enable_compute_trust_buttons, |ui| {
+                        if ui.button("Processors").clicked() {
+                            pc.add_processors();
+                        }
                     });
-                }
+                    ui.label(pc.computational.processors.to_string());
+                });
+            }
+            if pc.end.not_dismantled(Dismantle::Memory) {
                 ui.horizontal(|ui| {
                     ui.add_enabled_ui(enable_compute_trust_buttons, |ui| {
                         if ui.button("Memory").clicked() {
@@ -201,26 +203,22 @@ impl Gui {
                     });
                     ui.label(pc.computational.memory.to_string());
                 });
-                let c = &pc.computational;
-    
-                ui.add_space(10.0);
-    
-                ui.label(format!("Operations: {:.0}/{}", c.operations, c.max_operations()));
-                // #creativityDiv
-                ui.label(format!("Creativity: {:.0}", c.creativity));
-            });
-        }
+            }
+            let c = &pc.computational;
 
-        if pc.factory.swarm_flag
-            && !(pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 100)
-        {
-            self.draw_swarm_group(ui);
-        }
+            ui.add_space(10.0);
+
+            ui.label(format!("Operations: {:.0}/{}", c.operations, c.max_operations()));
+            // #creativityDiv
+            ui.label(format!("Creativity: {:.0}", c.creativity));
+        });
     }
 
     // #swarmEngine / #swarmSliderDiv
-    pub fn draw_swarm_group(&mut self, ui: &mut Ui) {
+    pub fn draw_swarm_computing_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
+
+        if !pc.factory.swarm_flag || (pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 100) { return }
 
         ui.group(|ui| {
             ui.heading("Swarm Computing");
@@ -286,6 +284,10 @@ impl Gui {
 
     // #swarmSliderDiv
     pub fn draw_swarm_slider_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        if !pc.factory.swarm_flag || (pc.end.is_dismantled(Dismantle::Swarm) && pc.end.timer2 >= 150) { return }
+
         ui.group(|ui| {
             ui.horizontal(|ui| {
                 ui.label("Work");
@@ -301,6 +303,8 @@ impl Gui {
     // #qComputing
     pub fn draw_quantum_computing_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
+
+        if !pc.qchips.q_flag { return }
 
         ui.group(|ui| {
             const SIZE: f32 = 20.0;
@@ -344,10 +348,13 @@ impl Gui {
     
     // #projectsDiv
     pub fn draw_projects_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        if !pc.projects.flag || pc.end.is_dismantled(Dismantle::Memory) { return }
+        
         let mut requested_modal = None;
 
         ui.group(|ui| {
-            let pc = &mut self.paperclips;
             ui.heading("Projects");
             ui.separator();
     
