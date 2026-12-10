@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Id, Modal, Ui};
 use ethnum::AsU256;
-use crate::{Float, PaperClips, business::Clips, combat::THRENODY_START, computational::MEM_SIZE, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
+use crate::{Float, PaperClips, business::Clips, combat::THRENODY_START, computational::{MEM_SIZE, Trust}, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
@@ -512,7 +512,7 @@ projects! {
         trigger: |pc| pc.projects.is_active(PROJECT_70),
         cost: ("(100 Trust)", |pc| req_trust(100)(pc)),
         effect: |pc| {
-            pc.computational.trust = 0; // was `-= 100` in the original code, but I set it to 0 so that we remedy some potential bugs
+            pc.computational.trust -= 100;
             pc.business.mega_clipper_level = 0.0;
             pc.human_flag = false;
             // nanoWire = wire; // this seems to be useless
@@ -1360,7 +1360,7 @@ const fn req_creativity(creativity: Float) -> impl Fn(&PaperClips) -> bool {
     move |pc| pc.computational.creativity >= creativity
 }
 #[inline(always)]
-const fn req_trust(trust: i32) -> impl Fn(&PaperClips) -> bool {
+const fn req_trust(trust: Trust) -> impl Fn(&PaperClips) -> bool {
     move |pc| pc.computational.trust >= trust
 }
 #[inline(always)]

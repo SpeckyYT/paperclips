@@ -11,17 +11,20 @@ const OP_FADE_DELAY: OpFadeTimer = 800;
 
 // soft max is 800 (OP_FADE_DELAY)
 pub type OpFadeTimer = u16;
+// min is -100
+pub type Trust = i32;
+pub type ProcMem = u32;
 
 #[derive(Debug, Clone, Copy, Serialize, Deserialize)]
 pub struct Computational {
     pub comp_flag: bool,
 
     /// # trust
-    pub trust: i32,
+    pub trust: Trust,
     /// # processors
-    pub processors: u32,
+    pub processors: ProcMem,
     /// # memory
-    pub memory: u32,
+    pub memory: ProcMem,
     /// # operations
     pub operations: Float,
     /// # creativity
