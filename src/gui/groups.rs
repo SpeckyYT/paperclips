@@ -1080,24 +1080,32 @@ impl Gui {
         let Console { messages } = &pc.console;
         let to_fill = MAX_MESSAGES_SIZE - messages.len();
 
-        // TODO: make this into a black background
-        for _ in 0..to_fill {
-            ui.add_enabled_ui(false, |ui| ui.label(RichText::new(".").monospace()));
-        }
-        for (i, string) in messages.iter().enumerate() {
-            let is_last = i >= messages.len() - 1;
-            ui.add_enabled_ui(is_last, |ui| {
-                let head = match is_last {
-                    false => '.',
-                    true => '>',
-                };
-                let tail = match is_last && (pc.ticks / 25).is_multiple_of(2) {
-                    true => '|',
-                    false => ' ',
-                };
-                ui.label(RichText::new(format!("{head} {string}{tail}")).monospace());
-            });
-        }
+        Frame::new()
+        .fill(Color32::BLACK)
+        .inner_margin(4)
+        .outer_margin(0)
+        .show(ui, |ui| {
+            ui.take_available_width();
+            for _ in 0..to_fill {
+                ui.add_enabled_ui(false, |ui| {
+                    ui.label(RichText::new(".").monospace().color(Color32::GRAY))
+                });
+            }
+            for (i, string) in messages.iter().enumerate() {
+                let is_last = i >= messages.len() - 1;
+                ui.add_enabled_ui(is_last, |ui| {
+                    let (head, color) = match is_last {
+                        false => ('.', Color32::GRAY),
+                        true => ('>', Color32::WHITE),
+                    };
+                    let tail = match is_last && (pc.ticks / 25).is_multiple_of(2) {
+                        true => '|',
+                        false => ' ',
+                    };
+                    ui.label(RichText::new(format!("{head} {string}{tail}")).color(color).monospace());
+                });
+            }
+        });
     }
 
     // #prestigeDiv
