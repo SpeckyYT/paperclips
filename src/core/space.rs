@@ -2,13 +2,10 @@ use std::time::Instant;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}};
+use crate::{Float, PaperClips, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
 
 // powf(10.0, 54.0);
-pub const TOTAL_MATTER: Clips = Clips::from_words(
-    0x0000000000000000000a70c3c40a64e6,
-    0xc51999090b65f67d9240000000000000,
-);
+pub const TOTAL_MATTER: Clips = u256!(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000);
 // powf(10.0, 24.0) * 6000.0;
 pub const STARTING_AVAILABLE_MATTER: Clips = Clips::new(10u128.pow(24) * 6000);
 
