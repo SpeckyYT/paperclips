@@ -70,8 +70,7 @@ pub const fn powf(mut base: Float, mut exp: u32) -> Float {
     result
 }
 
-pub fn number_cruncher(number: Clips, decimals: Option<u8>) -> String {
-    let mut number = number; 
+pub fn number_cruncher(mut number: Clips, decimals: Option<u8>) -> String {
     let mut precision = decimals.unwrap_or(2);
 
     macro_rules! cruncher {
@@ -139,4 +138,12 @@ pub fn blink(instant: Instant) -> bool {
         return true
     }
     millis / BLINK_INTERVAL as u128 % 2 == 1
+}
+
+#[macro_export]
+macro_rules! u256 {
+    ($value:literal) => {{
+        const VALUE: $crate::business::Clips = $crate::business::Clips::const_from_str_prefixed(stringify!($value));
+        VALUE
+    }};
 }

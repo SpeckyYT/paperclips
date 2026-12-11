@@ -1,6 +1,9 @@
 use crate::{PaperClips, business::Clips, project::{PROJECT_148, PROJECT_211, PROJECT_212, PROJECT_213, PROJECT_215, PROJECT_216}};
 use serde::{Deserialize, Serialize};
 
+// max is 100
+pub type FinalClips = u8;
+
 #[derive(Debug, Clone, Copy, Default, Serialize, Deserialize)]
 pub struct End {
     pub dismantle: Dismantle,
@@ -10,6 +13,8 @@ pub struct End {
     pub timer4: u16,
     pub timer5: u8,
     pub timer6: u16,
+    #[serde(default)]
+    pub final_clips: u8,
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]

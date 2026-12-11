@@ -3,7 +3,8 @@ use std::time::Duration;
 use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
-use paperclips::{PaperClips, end::Dismantle, project::{PROJECT_121, PROJECT_127}, util::number_cruncher};
+use ethnum::AsU256;
+use paperclips::{PaperClips, end::Dismantle, project::{PROJECT_121, PROJECT_127}, u256, util::number_cruncher};
 
 use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, threnody::Threnody, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
@@ -73,8 +74,21 @@ impl App for Gui {
 
         // #topDiv
         CentralPanel::default().show(ui, |ui| {
-            let resp = ui.heading(format!("Paperclips: {}", self.paperclips.business.clips))
-                .on_hover_text(number_cruncher(self.paperclips.business.clips, Some(1)));
+            let paperclips_count = match (self.paperclips.milestone_flag, self.paperclips.end.dismantle) {
+                (..15, _) => self.paperclips.business.clips,
+                (15.., Dismantle::None) => u256!(29999999999999900000000000000000000000000000000000000000),
+                (15.., Dismantle::Probes) => u256!(29999999999999999999999999999999999999000000000000000000),
+                (15.., Dismantle::Swarm) => u256!(29999999999999999999999999999999999999999999999000000000),
+                (15.., Dismantle::Factories) => u256!(29999999999999999999999999999999999999999999999999999900),
+                // should be (15.., Dismantle::Strategy..) but ranges don't work on enums. since `0..=3` are consumed, doing `_` is equal to `Strategy..`
+                (15.., _) => {
+                    let mut clips = u256!(29999999999999999999999999999999999999999999999999999900);
+                    clips += self.paperclips.end.final_clips.as_u256();
+                    clips
+                },
+            };
+            let resp = ui.heading(format!("Paperclips: {paperclips_count}"))
+                .on_hover_ui(|ui| { ui.label(number_cruncher(paperclips_count, Some(1))); });
 
             self.paperclips_button_secret(resp);
 

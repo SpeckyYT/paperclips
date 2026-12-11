@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use ethnum::{AsU256, U256};
 use serde::{Deserialize, Serialize};
 
-use crate::{util::{floor_to, round_to}, Float, PaperClips};
+use crate::{Float, PaperClips, end::Dismantle, util::{floor_to, round_to}};
 
 pub type Clips = U256;
 
@@ -146,9 +146,9 @@ impl PaperClips {
         self.business.unused_clips += amount;
     }
     pub fn clip_click(&mut self, amount: Clips) {
-        // if dismantle >= 4 {
-        //     final_clips += 1;
-        // }
+        if self.end.dismantle >= Dismantle::Strategy {
+            self.end.final_clips += 1;
+        }
 
         if self.wire.count > Clips::new(0) {
             let amount = amount.min(self.wire.count);
