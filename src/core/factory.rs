@@ -59,7 +59,6 @@ pub struct Factory {
 
     /// # factoryLevel
     pub factory_level: Float,
-    #[serde(default)]
     pub max_factory_level: Float,
     /// # factoryRate
     pub factory_rate: Float, // TODO: change to u64 (max is 1000000000*100*1000 => 46.5 bits)
@@ -86,7 +85,6 @@ pub struct Factory {
 
     /// # wireDroneLevel
     pub wire_drone_level: Float,
-    #[serde(default)]
     pub max_drone_level: Float,
     /// # wireDroneRate
     pub wire_drone_rate: Float,

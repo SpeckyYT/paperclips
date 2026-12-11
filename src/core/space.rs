@@ -74,7 +74,6 @@ pub struct Space {
 
     /// # probeCount
     pub probe_count: Float,
-    #[serde(default)]
     pub probe_launch_level: Float,
 
     // TODO: change to u8 or something
@@ -103,7 +102,6 @@ pub struct Space {
     /// # probeWire
     pub probe_wire: Float,
     /// # probeCombat
-    #[serde(default)]
     pub probe_combat: Float,
 
     /// # partialProbeHaz

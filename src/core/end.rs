@@ -13,7 +13,6 @@ pub struct End {
     pub timer4: u16,
     pub timer5: u8,
     pub timer6: u16,
-    #[serde(default)]
     pub final_clips: u8,
 }
 

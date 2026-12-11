@@ -62,7 +62,6 @@ pub struct Business {
     /// # clipperCost
     pub clipper_cost: Float,
     /// Not present in the original game, but it's needed due to "Clips" not being a Float 
-    #[serde(default)]
     pub clipper_fractional_output: Float,
     /// # megaClipperFlag
     pub mega_clipper_flag: bool,
@@ -73,7 +72,6 @@ pub struct Business {
     /// # megaClipperCost
     pub mega_clipper_cost: Float,
     /// Not present in the original game, but it's needed due to "Clips" not being a Float 
-    #[serde(default)]
     pub mega_clipper_fractional_output: Float,
 
     /// # prevClips
