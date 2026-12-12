@@ -119,6 +119,18 @@ pub fn number_cruncher(mut number: Clips, decimals: Option<u8>) -> String {
 }
 
 #[inline]
+pub fn number_and_plural<T: Display + From<u8> + PartialEq>(quantity: T, (singular, plural): (&str, &str)) -> String {
+    format!(
+        "{quantity} {}",
+        if quantity == T::from(1) {
+            singular
+        } else {
+            plural
+        }
+    )
+}
+
+#[inline]
 pub const fn ticks(duration: Duration, hertz: Duration) -> Ticks {
     duration.as_nanos().div_ceil(hertz.as_nanos()) as Ticks
 }

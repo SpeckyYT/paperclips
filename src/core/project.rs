@@ -515,7 +515,6 @@ projects! {
             pc.computational.trust -= 100;
             pc.business.mega_clipper_level = 0.0;
             pc.human_flag = false;
-            // nanoWire = wire; // this seems to be useless
 
             for project in [PROJECT_219, PROJECT_40B] {
                 pc.projects

@@ -3,7 +3,7 @@ use std::{borrow::Cow, time::{Duration, Instant}};
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher, number_and_plural}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -11,6 +11,8 @@ use crate::gui::Gui;
 // 25 seems to be the right amount of digits.
 // When starting space exploration: "0.0000000000000000000000006% of universe explored"
 const UNIVERSE_PERCENTAGE_DECIMAL_PLACES: u32 = 25;
+
+pub const INCH_ES: (&str, &str) = ("inch", "inches");
 
 pub mod strategy;
 pub mod combat;
@@ -119,7 +121,7 @@ impl Gui {
                         pc.buy_wire();
                     }
                 });
-                ui.label(format!("{:.0} inches", pc.wire.count));
+                ui.label(number_and_plural(pc.wire.count, INCH_ES));
             });
             ui.label(format!("Cost: ${:.0}", pc.wire.cost));
     
@@ -544,10 +546,14 @@ impl Gui {
                 let f_ui = &mut frame.content_ui;
 
                 // #tournamentResultsTable
-                if self.paperclips.strategy.results_flag && !self.strategy_ui.grid_hovered {
-                    self.draw_strats_results(f_ui);
-                } else {
-                    self.draw_payoff_grid(f_ui);
+                match (self.paperclips.strategy.results_flag, self.strategy_ui.grid_hovered) {
+                    (true, true)|(false, true|false) => {
+                        self.paperclips.strategy.results_timer = 0;
+                        self.draw_payoff_grid(f_ui);
+                    }
+                    (true, false) => {
+                        self.draw_strats_results(f_ui);
+                    }
                 }
                 let resp = frame.end(ui);
                 self.strategy_ui.grid_hovered = resp.hovered();
@@ -623,7 +629,10 @@ impl Gui {
                     if resp.clicked() {
                         pc.factory_reboot();
                     }
-                    resp.on_hover_text(number_cruncher(pc.factory.factory_level.as_u256(), Some(1)));
+                    resp.on_hover_text(format!(
+                        "+{} clips",
+                        number_cruncher(pc.factory.factory_bill.as_u256(), None)
+                    ));
                 }
                 ui.add_space(10.0);
                 ui.label(format!(
@@ -634,7 +643,7 @@ impl Gui {
             }
             // #wireTransDiv
             if !pc.wire.production_flag || pc.end.is_dismantled(Dismantle::Swarm) {
-                ui.label(format!("Wire: {} inches", pc.wire.count));
+                ui.label(format!("Wire: {}", number_and_plural(pc.wire.count, INCH_ES)));
             }
             // #factoryDivSpace
             if pc.space.space_flag && pc.end.not_dismantled(Dismantle::Factories) {
@@ -671,7 +680,7 @@ impl Gui {
                     Some(1)
                 )
             ));
-            ui.label(format!("Wire: {} inches", self.paperclips.wire.count));
+            ui.label(format!("Wire: {}", number_and_plural(self.paperclips.wire.count, INCH_ES)));
             ui.label(format!(
                 "({} inches per sec)",
                 number_cruncher(
@@ -736,7 +745,10 @@ impl Gui {
             if resp.clicked() {
                 pc.harvester_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.harvester_level.as_u256(), None));
+            resp.on_hover_text(format!(
+                "+{} clips",
+                number_cruncher(pc.factory.harvester_bill.as_u256(), None)
+            ));
         }
 
         ui.add_space(10.0);
@@ -783,7 +795,10 @@ impl Gui {
             if resp.clicked() {
                 pc.wire_drone_reboot();
             }
-            resp.on_hover_text(number_cruncher(pc.factory.wire_drone_level.as_u256(), None));
+            resp.on_hover_text(format!(
+                "+{} clips",
+                number_cruncher(pc.factory.wire_drone_bill.as_u256(), None)
+            ));
         }
 
         ui.add_space(10.0);
@@ -812,11 +827,11 @@ impl Gui {
                 let designs = [
                     ("Speed", ProbeDesign::Speed, "Modifies rate of exploration"),
                     ("Exploration", ProbeDesign::Exploration, "Rate at which probes gain access to new matter"),
-                    ("Self-Replication", ProbeDesign::SelfReplication, "Rate at which probes generate more probes"),
-                    ("Hazard Remediation", ProbeDesign::HazardRemediation, "Reduces losses from hazards"),
-                    ("Factory Production", ProbeDesign::FactoryProduction, "Rate at which probes build factories"),
-                    ("Harvester Drone Production", ProbeDesign::HarvesterProduction, "Rate at which probes spawn Harvester Drones"),
-                    ("Wire Drone Production", ProbeDesign::WireProduction, "Rate at which probes spawn Wire Drones"),
+                    ("Self-Replication", ProbeDesign::SelfReplication, "Rate at which probes generate more probes (each new probe costs 100 quadrillion clips)"),
+                    ("Hazard Remediation", ProbeDesign::HazardRemediation, "Reduces damage from dust, junk, radiation, and general entropic decay"),
+                    ("Factory Production", ProbeDesign::FactoryProduction, "Rate at which probes build factories (each new factory costs 100 million clips)"),
+                    ("Harvester Drone Production", ProbeDesign::HarvesterProduction, "Rate at which probes spawn Harvester Drones (each new drone costs 2 million clips)"),
+                    ("Wire Drone Production", ProbeDesign::WireProduction, "Rate at which probes spawn Wire Drones (each new drone costs 2 million clips)"),
                 ];
 
                 for (label, design, description) in designs {
@@ -951,7 +966,10 @@ impl Gui {
                 if resp.clicked() {
                     pc.farm_reboot();
                 }
-                resp.on_hover_text(number_cruncher(pc.factory.farm_bill.as_u256(), Some(1)));
+                resp.on_hover_text(format!(
+                    "+{} clips",
+                    number_cruncher(pc.factory.farm_bill.as_u256(), None)
+                ));
             }
 
             ui.label(format!(
@@ -991,7 +1009,10 @@ impl Gui {
                 if resp.clicked() {
                     pc.battery_reboot();
                 }
-                resp.on_hover_text(number_cruncher(pc.factory.battery_bill.as_u256(), Some(1)));
+                resp.on_hover_text(format!(
+                    "+{} clips",
+                    number_cruncher(pc.factory.battery_bill.as_u256(), None)
+                ));
             }
 
             ui.label(format!(
