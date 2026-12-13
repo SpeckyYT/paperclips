@@ -97,26 +97,14 @@ impl App for Gui {
                     // #leftColumn
                     // LEFT COLUMN
                     self.draw_make_paperclip(left);
-                    match self.paperclips.human_flag {
-                        false => {
-                            if self.paperclips.end.timer6 < 250 {
-                                self.draw_creation_group(left);
-                            }
-                            if self.paperclips.wire.production_flag && self.paperclips.end.not_dismantled(Dismantle::Swarm) {
-                                self.draw_wire_production_group(left);
-                            }
-                            if self.paperclips.space.space_flag && !(
-                                self.paperclips.end.is_dismantled(Dismantle::Probes) && self.paperclips.end.timer1 >= 150
-                            ) {
-                                self.draw_space_group(left);
-                                self.draw_probe_design_group(left); // TODO: RIGHT COLUMN
-                            }
-                        },
-                        true => {
-                            self.draw_business_group(left);
-                            self.draw_manufacturing_group(left);
-                        }
-                    }
+
+                    // human_flag == true
+                    self.draw_business_group(left);
+                    self.draw_manufacturing_group(left);
+                    // human_flag == false
+                    self.draw_creation_group(left);
+                    self.draw_wire_production_group(left);
+                    self.draw_space_group(left);
 
                     #[cfg(debug_assertions)]
                     {
@@ -149,6 +137,8 @@ impl App for Gui {
                     ) {
                         self.draw_combat_group(right);
                     }
+                    self.draw_probe_design_group(left);
+
                     if self.paperclips.projects.is_active(PROJECT_121) && !(
                         self.paperclips.end.is_dismantled(Dismantle::Probes)
                         && self.paperclips.end.timer1 >= 190

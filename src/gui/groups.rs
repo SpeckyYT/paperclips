@@ -1,6 +1,6 @@
 use std::{borrow::Cow, time::{Duration, Instant}};
 
-use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, InnerResponse, Rect, RichText, Sense, Slider, Ui, Vec2};
+use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
 use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher, number_and_plural}};
@@ -30,9 +30,11 @@ impl Gui {
     }
 
     // #businessDiv
-    pub fn draw_business_group(&mut self, ui: &mut Ui) -> InnerResponse<()> {
+    pub fn draw_business_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
         
+        if !pc.human_flag { return }
+
         ui.group(|ui| {
             ui.heading("Business");
             ui.separator();
@@ -85,12 +87,14 @@ impl Gui {
                 ui.label(format!("Level: {}", pc.business.marketing_lvl));
             });
             ui.label(format!("Cost: ${}", pc.business.ad_cost));
-        })
+        });
     }
     
     // #manufacturingDiv
-    pub fn draw_manufacturing_group(&mut self, ui: &mut Ui) -> InnerResponse<()> {
+    pub fn draw_manufacturing_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
+
+        if !pc.human_flag { return }
 
         ui.group(|ui| {
             ui.heading("Manufacturing");
@@ -154,7 +158,7 @@ impl Gui {
                 });
                 ui.label(format!("Cost: ${:.2}", pc.business.mega_clipper_cost));
             }
-        })
+        });
     }
     
     // #compDiv
@@ -589,6 +593,8 @@ impl Gui {
     pub fn draw_creation_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
+        if pc.human_flag || pc.end.timer6 >= 250 { return }
+
         ui.group(|ui| {
             ui.heading("Manufacturing");
             ui.separator();
@@ -654,6 +660,10 @@ impl Gui {
 
     // #wireProductionDiv
     pub fn draw_wire_production_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+
+        if pc.human_flag || !pc.wire.production_flag || pc.end.is_dismantled(Dismantle::Swarm) { return }
+
         ui.group(|ui| {
             ui.heading("Wire Production");
             ui.separator();
@@ -812,6 +822,10 @@ impl Gui {
     // #probeDesignDiv
     pub fn draw_probe_design_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
+
+        if !pc.space.space_flag
+            || pc.end.is_dismantled(Dismantle::Probes)
+            && pc.end.timer1 >= 150 { return }
 
         if pc.end.not_dismantled(Dismantle::Probes) {
             ui.group(|ui| {
@@ -1025,6 +1039,10 @@ impl Gui {
     // #spaceDiv
     pub fn draw_space_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
+
+        if !pc.space.space_flag
+            || pc.end.is_dismantled(Dismantle::Probes)
+            && pc.end.timer1 >= 150 { return }
 
         ui.group(|ui| {
             ui.heading("Space Exploration");
