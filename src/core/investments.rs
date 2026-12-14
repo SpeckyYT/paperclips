@@ -160,13 +160,14 @@ impl PaperClips {
         self.console.push(format!("Investment engine upgraded, expected profit/loss ratio now {stock_gain_threshold:.2?}"));
     }
     pub fn invest_deposit(&mut self) {
+        let funds_amount = self.business.funds.floor();
+        let deposit_amount = self.deposit_amount(funds_amount);
+
         let Investments { bankroll, ledger, .. } = &mut self.investments;
 
-        let amount = self.business.funds.floor();
-
-        *ledger -= amount;
-        *bankroll += amount;
-        self.business.funds -= amount; // this used to be `= 0.0`, but that makes you waste money each time you click this button
+        *ledger -= deposit_amount; // TODO: I'm not sure if this is supposed to use funds_amount or deposit_amount
+        *bankroll += deposit_amount;
+        self.business.funds -= funds_amount; // this used to be `= 0.0`, but that makes you waste money each time you click this button
     }
     pub fn invest_withdraw(&mut self) {
         let Investments { bankroll, ledger, .. } = &mut self.investments;

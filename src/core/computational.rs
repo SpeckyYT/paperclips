@@ -11,7 +11,7 @@ const OP_FADE_DELAY: OpFadeTimer = 800;
 
 // soft max is 800 (OP_FADE_DELAY)
 pub type OpFadeTimer = u16;
-// min is -100
+// min is -101
 pub type Trust = i32;
 pub type ProcMem = u32;
 
@@ -77,7 +77,7 @@ impl Default for Computational {
 }
 
 impl Computational {
-    pub fn calculate_operations(&mut self) {
+    pub fn calculate_operations(&mut self, multiplier: Float) {
         self.temp_ops = if self.temp_ops > 0.0 {
             self.op_fade_timer = self.op_fade_timer.saturating_add(1);
 
@@ -98,7 +98,7 @@ impl Computational {
         self.operations = (self.standard_ops + self.temp_ops.floor()).floor();
 
         if self.operations < self.max_operations() as Float {
-            let op_cycle = self.processors as Float / 10.0;
+            let op_cycle = self.processors as Float / 10.0 * multiplier;
             let op_buf = self.max_operations() as Float - self.operations;
 
             let op_cycle = op_cycle.min(op_buf);

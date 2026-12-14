@@ -2,6 +2,8 @@ use arrayvec::ArrayVec;
 use eframe::egui::{ImageSource, include_image};
 use serde::{Deserialize, Serialize};
 
+use crate::{Float, PaperClips};
+
 pub const MAX_ACTIVE_ARTIFACTS: usize = 5;
 
 pub type ActiveArtifacts = ArrayVec<&'static Artifact, MAX_ACTIVE_ARTIFACTS>;
@@ -18,6 +20,13 @@ pub struct Artifacts {
 
     #[serde(with = "crate::core::serde_adapters::artifact_selected")]
     pub selected_artifact: Option<&'static Artifact>,
+}
+
+impl Artifacts {
+    #[inline]
+    pub fn is_active(&self, artifact: impl Into<Artifact>) -> bool {
+        self.active_artifacts.contains(&&artifact.into())
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -55,6 +64,40 @@ pub enum ArtifactStatus {
     Unlocked,
     /// Artifact is activated
     Activated,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct ArtifactsData {
+    artifact_23: bool,
+}
+
+impl PaperClips {
+    #[inline]
+    pub fn momentum_incrementor(&self) -> Float {
+        const DEFAULT_INCREMENTOR: Float = 0.0005;
+        match self.artifacts.is_active(ARTIFACT_32) {
+            true => DEFAULT_INCREMENTOR * 5.0,
+            false => DEFAULT_INCREMENTOR
+        }
+    }
+    #[inline]
+    pub fn operations_multiplier(&self) -> Float {
+        match self.artifacts.is_active(ARTIFACT_22) {
+            true => 5.0,
+            false => 1.0,
+        }
+    }
+    #[inline]
+    pub fn deposit_amount(&mut self, amount: Float) -> Float {
+        let artifact_23_state = &mut self.artifacts_data.artifact_23;
+        match (*artifact_23_state, self.artifacts.is_active(ARTIFACT_23)) {
+            (false, true) => {
+                *artifact_23_state = true;
+                amount * 2.0
+            }
+            _ => amount
+        }
+    }
 }
 
 macro_rules! artifacts {

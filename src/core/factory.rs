@@ -389,14 +389,14 @@ impl PaperClips {
                 }
                 self.factory.pow_mod = self.factory.pow_mod.max(1.0);
                 if self.factory.momentum {
-                    self.factory.pow_mod += 0.0005;
+                    self.factory.pow_mod += self.momentum_incrementor();
                 }
             } else if supply < demand {
                 let mut xs_demand = demand - supply;
                 if self.factory.stored_power > 0.0 {
                     if self.factory.stored_power >= xs_demand {
                         if self.factory.momentum {
-                            self.factory.pow_mod += 0.0005;
+                            self.factory.pow_mod += self.momentum_incrementor();
                         }
                         self.factory.stored_power -= xs_demand;
                     } else if self.factory.stored_power < xs_demand {

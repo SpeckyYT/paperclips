@@ -4,7 +4,7 @@ use std::time::Duration;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::Artifacts, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::{Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -52,6 +52,7 @@ pub struct PaperClips {
     pub combat: Combat,
     pub threnody: Threnody,
     pub artifacts: Artifacts,
+    pub artifacts_data: ArtifactsData,
     pub end: End,
     pub rng: PCRng,
 }
@@ -77,6 +78,7 @@ impl Default for PaperClips {
             combat: Combat::default(),
             threnody: Threnody::default(),
             artifacts: Artifacts::default(),
+            artifacts_data: ArtifactsData::default(),
             end: End::default(),
             rng: PCRng::default(),
         }
@@ -92,7 +94,7 @@ impl PaperClips {
         self.button_update();
 
         if self.computational.comp_flag {
-            self.computational.calculate_operations();
+            self.computational.calculate_operations(self.operations_multiplier());
         }
 
         if self.human_flag {
