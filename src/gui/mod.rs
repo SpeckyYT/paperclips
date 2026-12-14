@@ -4,7 +4,7 @@ use eframe::{
     App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
 };
 use ethnum::AsU256;
-use paperclips::{PaperClips, end::Dismantle, project::{PROJECT_121, PROJECT_127}, u256, util::number_cruncher};
+use paperclips::{PaperClips, end::Dismantle, u256, util::number_cruncher};
 
 use crate::{gui::{cheats::Cheats, groups::strategy::StrategyUiState, threnody::Threnody, update::UpdateTimings}, save::{AUTOSAVE_INTERVAL, SaveState}};
 
@@ -122,37 +122,17 @@ impl App for Gui {
 
                     // #rightColumn
                     // RIGHT COLUMN
-                    if self.paperclips.investments.engine_flag {
-                        self.draw_investments_group(right);
-                    }
-                    if self.paperclips.strategy.engine_flag
-                        && self.paperclips.end.not_dismantled(Dismantle::Strategy)
-                    {
-                        self.draw_strategy_group(right);
-                    }
+                    self.draw_investments_group(right);
+                    self.draw_strategy_group(right);
 
-                    if self.paperclips.combat.battle_flag && !(
-                        self.paperclips.end.is_dismantled(Dismantle::Probes)
-                        && self.paperclips.end.timer1 >= 175
-                    ) {
-                        self.draw_combat_group(right);
-                    }
+                    self.draw_combat_group(right);
                     self.draw_probe_design_group(left);
 
-                    if self.paperclips.projects.is_active(PROJECT_121) && !(
-                        self.paperclips.end.is_dismantled(Dismantle::Probes)
-                        && self.paperclips.end.timer1 >= 190
-                    ) {
-                        self.draw_honor_group(right);
-                    }
+                    self.draw_honor_group(right);
 
-                    if !self.paperclips.space.space_flag && self.paperclips.projects.is_active(PROJECT_127) {
-                        self.draw_power_group(right);
-                    }
+                    self.draw_power_group(right);
                     
-                    if !self.paperclips.artifacts.unlocked_artifacts.is_empty() || !self.paperclips.artifacts.active_artifacts.is_empty() {
-                        self.draw_artifacts_group(right); // TODO
-                    }
+                    self.draw_artifacts_group(right);
                 });
             });
         });

@@ -3,7 +3,7 @@ use std::{borrow::Cow, time::{Duration, Instant}};
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_cruncher, time_cruncher, number_and_plural}};
+use paperclips::{Float, artifact::{ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_127, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_and_plural, number_cruncher, time_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -444,6 +444,8 @@ impl Gui {
     pub fn draw_investments_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
+        if !pc.investments.engine_flag { return }
+
         ui.group(|ui| {
             ui.heading("Investments");
             ui.separator();
@@ -516,6 +518,10 @@ impl Gui {
     
     // #strategyEngine
     pub fn draw_strategy_group(&mut self, ui: &mut Ui) {
+        let pc = &mut self.paperclips;
+        
+        if !pc.strategy.engine_flag || pc.end.is_dismantled(Dismantle::Strategy) { return }
+
         ui.group(|ui| {
             ui.heading("Strategic Modeling");
             ui.separator();
@@ -928,6 +934,8 @@ impl Gui {
     pub fn draw_power_group(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
 
+        if pc.space.space_flag || !pc.projects.is_active(PROJECT_127) { return }
+
         ui.group(|ui| {
             ui.heading("Power");
             ui.separator();
@@ -1240,6 +1248,8 @@ impl Gui {
 
     pub fn draw_artifacts_group(&mut self, ui: &mut Ui) {
         let artifacts = &mut self.paperclips.artifacts;
+
+        if artifacts.unlocked_artifacts.is_empty() && artifacts.active_artifacts.is_empty() { return }
 
         ui.group(|ui| {
             ui.heading("Artifacts");

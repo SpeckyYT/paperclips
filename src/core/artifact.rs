@@ -79,6 +79,7 @@ macro_rules! artifacts {
     };
 }
 
+// TODO: implement all artifacts
 artifacts! {
     ARTIFACT_22 {
         title: "Kolmogorov's Boundary",

@@ -8,9 +8,7 @@ use paperclips::{
         BATTLE_HEIGHT, BATTLE_WIDTH,
         battle_name::BattleName,
         ship::{Status, Team},
-    },
-    project::PROJECT_121,
-    util::number_cruncher,
+    }, end::Dismantle, project::PROJECT_121, util::number_cruncher,
 };
 
 use crate::gui::Gui;
@@ -19,6 +17,10 @@ impl Gui {
     // #battleCanvasDiv
     pub fn draw_combat_group(&mut self, ui: &mut Ui) {
         let pc = &self.paperclips;
+
+        if !self.paperclips.combat.battle_flag
+            || self.paperclips.end.is_dismantled(Dismantle::Probes)
+            && self.paperclips.end.timer1 >= 175 { return }
 
         ui.group(|ui| {
             ui.heading("Combat");
@@ -95,6 +97,10 @@ impl Gui {
 
     // #honorDiv
     pub fn draw_honor_group(&mut self, ui: &mut Ui) {
+        if !self.paperclips.projects.is_active(PROJECT_121)
+            || self.paperclips.end.is_dismantled(Dismantle::Probes)
+            && self.paperclips.end.timer1 >= 190 { return }
+
         ui.group(|ui| {
             ui.label(format!(
                 "Honor: {}",
