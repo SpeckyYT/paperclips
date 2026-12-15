@@ -24,8 +24,8 @@ pub struct Artifacts {
 
 impl Artifacts {
     #[inline]
-    pub fn is_active(&self, artifact: impl Into<Artifact>) -> bool {
-        self.active_artifacts.contains(&&artifact.into())
+    pub fn is_active(&self, artifact: impl AsRef<Artifact>) -> bool {
+        self.active_artifacts.contains(&artifact.as_ref())
     }
 }
 
@@ -41,6 +41,10 @@ pub struct Artifact {
     pub icon: ImageSource<'static>,
     /// Doesn't exist in the original, but is useful
     pub index: usize,
+}
+
+impl AsRef<Artifact> for Artifact {
+    fn as_ref(&self) -> &Artifact { self }
 }
 
 impl PartialEq for Artifact {
@@ -68,7 +72,8 @@ pub enum ArtifactStatus {
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 pub struct ArtifactsData {
-    artifact_23: bool,
+    #[serde(default)]
+    pub artifact_23: bool,
 }
 
 impl PaperClips {
@@ -78,13 +83,6 @@ impl PaperClips {
         match self.artifacts.is_active(ARTIFACT_32) {
             true => DEFAULT_INCREMENTOR * 5.0,
             false => DEFAULT_INCREMENTOR
-        }
-    }
-    #[inline]
-    pub fn operations_multiplier(&self) -> Float {
-        match self.artifacts.is_active(ARTIFACT_22) {
-            true => 5.0,
-            false => 1.0,
         }
     }
     #[inline]

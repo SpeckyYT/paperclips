@@ -3,7 +3,7 @@ use std::{f64::consts::E, mem::take};
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, business::Clips, project::PROJECT_130};
+use crate::{Float, PaperClips, artifact::ARTIFACT_09, business::Clips, project::PROJECT_130};
 
 pub const FACTORY_COST: Float = 100000000.0;
 pub const HARVESTER_COST: Float = 1000000.0;
@@ -492,7 +492,12 @@ impl PaperClips {
                 1.0
             };
 
-            let mut mtr = self.factory.pow_mod * dbsth * h * self.factory.harvester_rate;
+            let multiplier = match self.artifacts.is_active(ARTIFACT_09) {
+                true => 5.0,
+                false => 1.0,
+            };
+
+            let mut mtr = self.factory.pow_mod * dbsth * h * self.factory.harvester_rate * multiplier;
             mtr *= (200.0 - self.factory.swarm_slider) / 100.0;
             mtr = mtr.min(self.space.available_matter.as_f64());
 

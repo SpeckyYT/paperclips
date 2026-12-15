@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{core::Float, PaperClips};
+use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40}, core::Float};
 
 pub const CREATIVITY_THRESHOLD: Float = 400.0;
 pub const MEM_SIZE: u32 = 1000;
@@ -77,37 +77,6 @@ impl Default for Computational {
 }
 
 impl Computational {
-    pub fn calculate_operations(&mut self, multiplier: Float) {
-        self.temp_ops = if self.temp_ops > 0.0 {
-            self.op_fade_timer = self.op_fade_timer.saturating_add(1);
-
-            if self.op_fade_timer > OP_FADE_DELAY {
-                self.op_fade += 3f64.powf(3.5) as Float / 1000.0;
-            }
-
-            (self.temp_ops - self.op_fade).round()
-        } else {
-            0.0
-        };
-
-        if self.temp_ops + self.standard_ops < self.max_operations() as Float {
-            self.standard_ops += self.temp_ops;
-            self.temp_ops = 0.0;
-        }
-
-        self.operations = (self.standard_ops + self.temp_ops.floor()).floor();
-
-        if self.operations < self.max_operations() as Float {
-            let op_cycle = self.processors as Float / 10.0 * multiplier;
-            let op_buf = self.max_operations() as Float - self.operations;
-
-            let op_cycle = op_cycle.min(op_buf);
-
-            self.standard_ops += op_cycle;
-        }
-
-        self.standard_ops = self.standard_ops.min(self.max_operations() as Float);
-    }
     pub fn calculate_creativity(&mut self) {
         self.creativity_counter += 1;
 
@@ -124,6 +93,21 @@ impl Computational {
             self.creativity_counter = 0;
         }
     }
+    pub fn update_temp_ops(&mut self) {
+        self.temp_ops = if self.temp_ops > 0.0 {
+            self.op_fade_timer = self.op_fade_timer.saturating_add(1);
+            if self.op_fade_timer > OP_FADE_DELAY {
+                self.op_fade += 3f64.powf(3.5) as Float / 1000.0;
+            }
+            (self.temp_ops - self.op_fade).round()
+        } else {
+            0.0
+        };
+        if self.temp_ops + self.standard_ops < self.max_operations() as Float {
+            self.standard_ops += self.temp_ops;
+            self.temp_ops = 0.0;
+        }
+    }
     /// # `memory * 1000`
     #[inline]
     pub const fn max_operations(&self) -> u32 {
@@ -132,6 +116,31 @@ impl Computational {
 }
 
 impl PaperClips {
+    pub fn calculate_operations(&mut self) {
+        let comp = &mut self.computational;
+
+        comp.update_temp_ops();
+
+        comp.operations = (comp.standard_ops + comp.temp_ops.floor()).floor();
+
+        if comp.operations < comp.max_operations() as Float {
+            let factories_as_processors = match self.artifacts.is_active(ARTIFACT_40) {
+                true => self.factory.factory_level * self.factory.pow_mod,
+                false => 0.0,
+            };
+            let operations_multiplier = match self.artifacts.is_active(ARTIFACT_22) {
+                true => 5.0,
+                false => 1.0,
+            };
+            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0 * operations_multiplier;
+            let op_buf = comp.max_operations() as Float - comp.operations;
+            let op_cycle = op_cycle.min(op_buf);
+            comp.standard_ops += op_cycle;
+        }
+
+        comp.standard_ops = comp.standard_ops.min(comp.max_operations() as Float);
+    }
+
     pub fn calculate_trust(&mut self) {
         if Float::from(self.business.clips) >= self.computational.next_trust {
             self.computational.trust += 1;

@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Id, Modal, Ui};
 use ethnum::AsU256;
-use crate::{Float, PaperClips, business::Clips, combat::THRENODY_START, computational::{MEM_SIZE, Trust}, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
+use crate::{Float, PaperClips, artifact::ARTIFACT_16, business::Clips, combat::THRENODY_START, computational::{MEM_SIZE, Trust}, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
@@ -1047,6 +1047,9 @@ projects! {
             pc.computational.creativity -= 125000.0;
             pc.business.unused_clips -= FIFTY_NONILLION_CLIPS;
             pc.combat.honor += 50000;
+            if pc.artifacts.is_active(ARTIFACT_16) {
+                pc.strategy.yomi *= 2.0;
+            }
             pc.console.push("A great building must begin with the unmeasurable, must go through measurable means when it is being designed and in the end must be unmeasurable.");
         },
     }
@@ -1064,6 +1067,9 @@ projects! {
             pc.strategy.yomi -= (pc.threnody.cost / 10)  as Float;
             pc.threnody.cost += 10000;
             pc.combat.honor += 10000;
+            if pc.artifacts.is_active(ARTIFACT_16) { // TODO: is threnody considered a monument?
+                pc.strategy.yomi *= 2.0;
+            }
             pc.console.push("Deep Listening is listening in every possible way to everything possible to hear no matter what you are doing.");
             *pc.projects.status_mut(PROJECT_133) = Locked;
         },

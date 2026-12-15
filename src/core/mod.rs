@@ -4,7 +4,7 @@ use std::time::Duration;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::{Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::{ARTIFACT_01, Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -52,6 +52,7 @@ pub struct PaperClips {
     pub combat: Combat,
     pub threnody: Threnody,
     pub artifacts: Artifacts,
+    #[serde(default)]
     pub artifacts_data: ArtifactsData,
     pub end: End,
     pub rng: PCRng,
@@ -94,7 +95,7 @@ impl PaperClips {
         self.button_update();
 
         if self.computational.comp_flag {
-            self.computational.calculate_operations(self.operations_multiplier());
+            self.calculate_operations();
         }
 
         if self.human_flag {
@@ -175,7 +176,12 @@ impl PaperClips {
 
         // Auto-Clipper
         if self.end.not_dismantled(Dismantle::Strategy) {
-            let clipper_output = self.business.collect_clipper_output();
+            let clipper_output = self.business.collect_clipper_output(
+                match self.artifacts.is_active(ARTIFACT_01) {
+                    true => 5.0,
+                    false => 1.0,
+                }
+            );
             let mega_clipper_output = self.business.collect_mega_clipper_output();
             self.clip_click(clipper_output);
             self.clip_click(mega_clipper_output);

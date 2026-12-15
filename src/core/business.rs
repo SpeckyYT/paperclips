@@ -158,13 +158,15 @@ impl PaperClips {
 }
 
 impl Business {
-    pub fn collect_clipper_output(&mut self) -> Clips {
+    #[inline]
+    pub fn collect_clipper_output(&mut self, multiplier: Float) -> Clips {
         Self::collect_fractional_output(
-            self.clipper_boost * (self.clipper_level / 100.0),
+            self.clipper_boost * (self.clipper_level / 100.0)* multiplier,
             &mut self.clipper_fractional_output,
         )
     }
 
+    #[inline]
     pub fn collect_mega_clipper_output(&mut self) -> Clips {
         Self::collect_fractional_output(
             self.mega_clipper_boost * (self.mega_clipper_level * 5.0),
@@ -172,6 +174,7 @@ impl Business {
         )
     }
 
+    #[inline]
     fn collect_fractional_output(rate: Float, remainder: &mut Float) -> Clips {
         let total = *remainder + rate;
         let whole_clips = total.floor();
@@ -179,6 +182,7 @@ impl Business {
         whole_clips.as_u256()
     }
 
+    #[inline]
     pub fn buy_ads(&mut self) {
         if self.funds >= self.ad_cost {
             self.marketing_lvl += 1;

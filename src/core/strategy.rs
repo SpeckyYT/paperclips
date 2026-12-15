@@ -3,7 +3,7 @@ use std::time::Duration;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, Ticks, project::PROJECT_128, rng::PCRng, strategy::strategies::{RANDOM, STRAT_COUNT, Strat}, util::ticks_10ms};
+use crate::{Float, PaperClips, Ticks, artifact::ARTIFACT_28, project::PROJECT_128, rng::PCRng, strategy::strategies::{RANDOM, STRAT_COUNT, Strat}, util::ticks_10ms};
 
 pub mod strategies;
 pub mod util;
@@ -394,10 +394,15 @@ impl PaperClips {
             false => beat_boost,
         };
 
+        let increase_multiplier = match self.artifacts.is_active(ARTIFACT_28) {
+            false => 1.0,
+            true => 5.0,
+        };
+
         let (picked_strat, picked_score) = self.strategy.picked_strat();
 
         self.strategy.tourney_report(TourneyDisplay::Results(true));
-        let yomi_increse = picked_score as Float * self.strategy.yomi_boost as Float * beat_boost as Float;
+        let yomi_increse = picked_score as Float * self.strategy.yomi_boost as Float * beat_boost as Float * increase_multiplier;
         self.strategy.yomi += yomi_increse;
 
         if self.milestone_flag < 15 {
@@ -409,6 +414,7 @@ impl PaperClips {
 
         let place = rank_of(picked_score, self.strategy.strats.iter().map(|v| v.1));
 
+        // TODO: if ARTIFACT_28 affects this, it should update the amount it prints
         let result = match place {
             1 => Some((50000.0, "Selected strategy won the tournament (or tied for first). +50,000 yomi")),
             2 => Some((30000.0, "Selected strategy finished in (or tied for) second place. +30,000 yomi")),
@@ -418,7 +424,7 @@ impl PaperClips {
 
         match (self.projects.is_active(PROJECT_128), result) {
             (true, Some((yomi_reward, text))) => {
-                self.strategy.yomi += yomi_reward;
+                self.strategy.yomi += yomi_reward * increase_multiplier; // TODO: check if ARTIFACT_28 multiplier actually affects this
                 if self.milestone_flag < 15 {
                     self.console.push(text);
                 }

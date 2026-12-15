@@ -7,7 +7,7 @@ use arrayvec::ArrayString;
 use serde::{Deserialize, Serialize};
 use strum::EnumIter;
 
-use crate::{core::{Float, PaperClips}, rng::PCRng};
+use crate::{artifact::ARTIFACT_45, core::{Float, PaperClips}, rng::PCRng};
 
 pub const MAX_STOCKS: usize = 5;
 pub const UPDATE_STOCK_SHOP: Duration = Duration::from_millis(1000);
@@ -233,6 +233,10 @@ impl PaperClips {
 
         for stock in stocks {
             if self.rng.random_bool(0.6, true) {
+                if self.artifacts.is_active(ARTIFACT_45) {
+                    self.business.funds += 1_000.0;
+                }
+
                 let gain = self.rng.random_bool((*stock_gain_threshold).clamp(0.0, 1.0).into(), true);
                 
                 let delta = (self.rng.random_float(true) * stock.price / (4 * riskiness.value()) as Float).ceil();

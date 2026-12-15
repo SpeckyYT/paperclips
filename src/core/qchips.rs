@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 use serde::{Deserialize, Serialize};
 
-use crate::{core::{Float, PaperClips}, util::ticks_to_secs_float};
+use crate::{artifact::ARTIFACT_26, core::{Float, PaperClips}, util::ticks_to_secs_float};
 
 pub const QOPS_FADE_TIME: Duration = Duration::from_secs(10);
 
@@ -63,7 +63,12 @@ impl PaperClips {
                 .copied()
                 .sum();
     
-            let total_qq = (q * 360.0).ceil();
+            let multiplier = match self.artifacts.is_active(ARTIFACT_26) {
+                true => 5.0,
+                false => 1.0,
+            };
+
+            let total_qq = (q * 360.0).ceil() * multiplier;
             let mut qq = total_qq;
 
             let buffer = self.computational.max_operations() as Float - self.computational.standard_ops;
