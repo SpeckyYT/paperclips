@@ -24,6 +24,26 @@ pub struct Artifacts {
 
 impl Artifacts {
     #[inline]
+    pub fn deactivate_artifact(&mut self, i: usize) -> bool {
+        if i < self.active_artifacts.len() {
+            let artifact = self.active_artifacts.remove(i);
+            self.unlocked_artifacts.push(artifact);
+            true
+        } else {
+            false
+        }
+    }
+    #[inline]
+    fn activate_artifact(&mut self, selected_artifact: &Artifact) -> bool {
+        if let Some(index) = self.unlocked_artifacts.iter().position(|artifact| artifact.index == selected_artifact.index) {
+            let artifact = self.unlocked_artifacts.remove(index);
+            self.active_artifacts.push(artifact);
+            true
+        } else {
+            false
+        }
+    }
+    #[inline]
     pub fn is_active(&self, artifact: impl AsRef<Artifact>) -> bool {
         self.active_artifacts.contains(&artifact.as_ref())
     }
@@ -81,9 +101,22 @@ pub enum ArtifactStatus {
 pub struct ArtifactsData {
     #[serde(default)]
     pub artifact_23: bool,
+    #[serde(default)]
+    pub artifact_50: bool,
+    #[serde(default)]
+    pub artifact_24: bool,
 }
 
 impl PaperClips {
+    #[inline]
+    pub fn activate_artifact(&mut self, selected_artifact: &Artifact) {
+        if self.artifacts.activate_artifact(selected_artifact) {
+            if selected_artifact == &ARTIFACT_50 && !self.artifacts_data.artifact_50 {
+                self.artifacts_data.artifact_50 = true;
+                self.computational.creativity *= 2.0;
+            }
+        }
+    }
     #[inline]
     pub fn momentum_incrementor(&self) -> Float {
         const DEFAULT_INCREMENTOR: Float = 0.0005;

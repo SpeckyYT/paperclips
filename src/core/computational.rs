@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40}, core::Float};
+use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40, ARTIFACT_42}, core::Float};
 
 pub const CREATIVITY_THRESHOLD: Float = 400.0;
 pub const MEM_SIZE: u32 = 1000;
@@ -128,7 +128,14 @@ impl PaperClips {
                 true => self.factory.factory_level * self.factory.pow_mod,
                 false => 0.0,
             };
-            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0 * self.artifacts.get_5x_multiplier(ARTIFACT_22);
+            let boundary_multiplier = self.artifacts.get_5x_multiplier(ARTIFACT_22);
+            let infinitesimal_multiplier = match self.artifacts.is_active(ARTIFACT_42) {
+                true => 1.0 + 0.02 * comp.processors as Float,
+                false => 1.0,
+            };
+            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0
+                * boundary_multiplier
+                * infinitesimal_multiplier;
             let op_buf = comp.max_operations() as Float - comp.operations;
             let op_cycle = op_cycle.min(op_buf);
             comp.standard_ops += op_cycle;

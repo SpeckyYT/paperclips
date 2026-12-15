@@ -1252,25 +1252,25 @@ impl Gui {
     }
 
     pub fn draw_artifacts_group(&mut self, ui: &mut Ui) {
-        let artifacts = &mut self.paperclips.artifacts;
+        let pc = &mut self.paperclips;
 
-        if artifacts.unlocked_artifacts.is_empty() && artifacts.active_artifacts.is_empty() { return }
+        if pc.artifacts.unlocked_artifacts.is_empty() && pc.artifacts.active_artifacts.is_empty() { return }
 
         ui.group(|ui| {
             ui.heading("Artifacts");
 
             ui.label("Active Artifacts");
             ui.horizontal(|ui| {
-                for artifact in &artifacts.active_artifacts {
+                for artifact in &pc.artifacts.active_artifacts {
                     if ui.image(artifact.icon.clone()).interact(Sense::click()).clicked() {
-                        artifacts.selected_artifact = Some(artifact);
+                        pc.artifacts.selected_artifact = Some(artifact);
                     }
                 }
             });
 
             let mut compression_artifacts = UnlockedArtifacts::new();
             let mut alien_artifacts = UnlockedArtifacts::new();
-            for artifact in &artifacts.unlocked_artifacts {
+            for artifact in &pc.artifacts.unlocked_artifacts {
                 match artifact.kind {
                     ArtifactKind::Compression => compression_artifacts.push(*artifact),
                     ArtifactKind::Alien => alien_artifacts.push(*artifact),
@@ -1291,21 +1291,21 @@ impl Gui {
                     ui.horizontal(|ui| {
                         for &artifact in artifact_group {
                             if ui.image(artifact.icon.clone()).interact(Sense::click()).clicked() {
-                                artifacts.selected_artifact = Some(artifact);
+                                pc.artifacts.selected_artifact = Some(artifact);
                             }
                         }
                     });
                 });
             }
 
-            if let Some(selected_artifact) = artifacts.selected_artifact {
+            if let Some(selected_artifact) = pc.artifacts.selected_artifact {
                 ui.separator();
 
                 ui.heading(selected_artifact.title);
                 ui.label(selected_artifact.description);
 
-                let is_full = artifacts.active_artifacts.is_full();
-                let active_index = artifacts
+                let is_full = pc.artifacts.active_artifacts.is_full();
+                let active_index = pc.artifacts
                     .active_artifacts
                     .iter()
                     .position(|artifact| artifact.index == selected_artifact.index);
@@ -1319,21 +1319,13 @@ impl Gui {
                     if ui.button(button_text).clicked() {
                         match active_index {
                             Some(i) => {
-                                artifacts.active_artifacts.remove(i);
-                                artifacts.unlocked_artifacts.push(selected_artifact);
+                                pc.artifacts.deactivate_artifact(i);
                             }
                             None => {
-                                if let Some(index) = artifacts
-                                    .unlocked_artifacts
-                                    .iter()
-                                    .position(|artifact| artifact.index == selected_artifact.index)
-                                {
-                                    let artifact = artifacts.unlocked_artifacts.remove(index);
-                                    artifacts.active_artifacts.push(artifact);
-                                }
+                                pc.activate_artifact(selected_artifact);
                             }
                         }
-                        artifacts.selected_artifact = None;
+                        pc.artifacts.selected_artifact = None;
                     }
                 }
             }

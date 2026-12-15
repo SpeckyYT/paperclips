@@ -7,7 +7,7 @@ use arrayvec::ArrayString;
 use serde::{Deserialize, Serialize};
 use strum::EnumIter;
 
-use crate::{artifact::ARTIFACT_45, core::{Float, PaperClips}, rng::PCRng};
+use crate::{artifact::{ARTIFACT_24, ARTIFACT_45}, core::{Float, PaperClips}, rng::PCRng};
 
 pub const MAX_STOCKS: usize = 5;
 pub const UPDATE_STOCK_SHOP: Duration = Duration::from_millis(1000);
@@ -172,8 +172,15 @@ impl PaperClips {
     pub fn invest_withdraw(&mut self) {
         let Investments { bankroll, ledger, .. } = &mut self.investments;
         
-        *ledger += *bankroll;
-        self.business.funds += *bankroll;
+        let multiplier = if !self.artifacts_data.artifact_24 && self.artifacts.is_active(ARTIFACT_24) {
+            self.artifacts_data.artifact_24 = true;
+            2.0
+        } else {
+            1.0
+        };
+
+        *ledger += *bankroll; // TODO: I'm not sure if multiplier part 2
+        self.business.funds += *bankroll * multiplier;
         *bankroll = 0.0;
     }
     pub fn stock_shop(&mut self) {
