@@ -492,12 +492,11 @@ impl PaperClips {
                 1.0
             };
 
-            let multiplier = match self.artifacts.is_active(ARTIFACT_09) {
-                true => 5.0,
-                false => 1.0,
-            };
-
-            let mut mtr = self.factory.pow_mod * dbsth * h * self.factory.harvester_rate * multiplier;
+            let mut mtr = self.factory.pow_mod
+                * dbsth
+                * h
+                * self.factory.harvester_rate
+                * self.artifacts.get_5x_multiplier(ARTIFACT_09);
             mtr *= (200.0 - self.factory.swarm_slider) / 100.0;
             mtr = mtr.min(self.space.available_matter.as_f64());
 

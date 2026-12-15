@@ -177,10 +177,7 @@ impl PaperClips {
         // Auto-Clipper
         if self.end.not_dismantled(Dismantle::Strategy) {
             let clipper_output = self.business.collect_clipper_output(
-                match self.artifacts.is_active(ARTIFACT_01) {
-                    true => 5.0,
-                    false => 1.0,
-                }
+                self.artifacts.get_5x_multiplier(ARTIFACT_01)
             );
             let mega_clipper_output = self.business.collect_mega_clipper_output();
             self.clip_click(clipper_output);

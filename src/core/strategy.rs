@@ -394,15 +394,13 @@ impl PaperClips {
             false => beat_boost,
         };
 
-        let increase_multiplier = match self.artifacts.is_active(ARTIFACT_28) {
-            false => 1.0,
-            true => 5.0,
-        };
-
         let (picked_strat, picked_score) = self.strategy.picked_strat();
 
         self.strategy.tourney_report(TourneyDisplay::Results(true));
-        let yomi_increse = picked_score as Float * self.strategy.yomi_boost as Float * beat_boost as Float * increase_multiplier;
+        let yomi_increse = picked_score as Float
+            * self.strategy.yomi_boost as Float
+            * beat_boost as Float
+            * self.artifacts.get_5x_multiplier(ARTIFACT_28);
         self.strategy.yomi += yomi_increse;
 
         if self.milestone_flag < 15 {

@@ -128,11 +128,7 @@ impl PaperClips {
                 true => self.factory.factory_level * self.factory.pow_mod,
                 false => 0.0,
             };
-            let operations_multiplier = match self.artifacts.is_active(ARTIFACT_22) {
-                true => 5.0,
-                false => 1.0,
-            };
-            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0 * operations_multiplier;
+            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0 * self.artifacts.get_5x_multiplier(ARTIFACT_22);
             let op_buf = comp.max_operations() as Float - comp.operations;
             let op_cycle = op_cycle.min(op_buf);
             comp.standard_ops += op_cycle;

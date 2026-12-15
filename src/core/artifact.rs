@@ -27,6 +27,13 @@ impl Artifacts {
     pub fn is_active(&self, artifact: impl AsRef<Artifact>) -> bool {
         self.active_artifacts.contains(&artifact.as_ref())
     }
+    #[inline]
+    pub fn get_5x_multiplier(&self, artifact: impl AsRef<Artifact>) -> Float {
+        match self.is_active(artifact) {
+            true => 5.0,
+            false => 1.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -80,10 +87,7 @@ impl PaperClips {
     #[inline]
     pub fn momentum_incrementor(&self) -> Float {
         const DEFAULT_INCREMENTOR: Float = 0.0005;
-        match self.artifacts.is_active(ARTIFACT_32) {
-            true => DEFAULT_INCREMENTOR * 5.0,
-            false => DEFAULT_INCREMENTOR
-        }
+        DEFAULT_INCREMENTOR * self.artifacts.get_5x_multiplier(ARTIFACT_32)
     }
     #[inline]
     pub fn deposit_amount(&mut self, amount: Float) -> Float {

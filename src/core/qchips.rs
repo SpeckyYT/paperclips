@@ -62,13 +62,8 @@ impl PaperClips {
                 .take(self.qchips.activated() as usize)
                 .copied()
                 .sum();
-    
-            let multiplier = match self.artifacts.is_active(ARTIFACT_26) {
-                true => 5.0,
-                false => 1.0,
-            };
 
-            let total_qq = (q * 360.0).ceil() * multiplier;
+            let total_qq = (q * 360.0).ceil() * self.artifacts.get_5x_multiplier(ARTIFACT_26);
             let mut qq = total_qq;
 
             let buffer = self.computational.max_operations() as Float - self.computational.standard_ops;
