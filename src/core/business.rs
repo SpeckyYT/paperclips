@@ -161,15 +161,15 @@ impl Business {
     #[inline]
     pub fn collect_clipper_output(&mut self, multiplier: Float) -> Clips {
         Self::collect_fractional_output(
-            self.clipper_boost * (self.clipper_level / 100.0)* multiplier,
+            self.clipper_boost * (self.clipper_level / 100.0) * multiplier,
             &mut self.clipper_fractional_output,
         )
     }
 
     #[inline]
-    pub fn collect_mega_clipper_output(&mut self) -> Clips {
+    pub fn collect_mega_clipper_output(&mut self, multiplier: Float) -> Clips {
         Self::collect_fractional_output(
-            self.mega_clipper_boost * (self.mega_clipper_level * 5.0),
+            self.mega_clipper_boost * (self.mega_clipper_level * 5.0) * multiplier,
             &mut self.mega_clipper_fractional_output,
         )
     }

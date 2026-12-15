@@ -3,7 +3,7 @@ use std::{f64::consts::E, mem::take};
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::ARTIFACT_09, business::Clips, project::PROJECT_130};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_09, ARTIFACT_30}, business::Clips, project::PROJECT_130};
 
 pub const FACTORY_COST: Float = 100000000.0;
 pub const HARVESTER_COST: Float = 1000000.0;
@@ -474,7 +474,9 @@ impl PaperClips {
             } else if self.factory.pow_mod == 0.0 {
                 SwarmStatus::Sleeping
             } else {
-                self.factory.gift_bit_generation_rate = d.log(E as Float) * (self.factory.swarm_slider / 100.0);
+                self.factory.gift_bit_generation_rate = d.log(E as Float)
+                    * (self.factory.swarm_slider / 100.0)
+                    * self.artifacts.get_5x_multiplier(ARTIFACT_30);
                 self.factory.gift_bits += self.factory.gift_bit_generation_rate;
                 let countdown = (GIFT_PERIOD - self.factory.gift_bits) / self.factory.gift_bit_generation_rate;
                 self.factory.gift_countdown = countdown.is_finite().then_some(countdown);

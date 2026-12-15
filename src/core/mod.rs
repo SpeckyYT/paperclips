@@ -4,7 +4,7 @@ use std::time::Duration;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::{ARTIFACT_01, Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::{ARTIFACT_01, ARTIFACT_04, Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -179,7 +179,9 @@ impl PaperClips {
             let clipper_output = self.business.collect_clipper_output(
                 self.artifacts.get_5x_multiplier(ARTIFACT_01)
             );
-            let mega_clipper_output = self.business.collect_mega_clipper_output();
+            let mega_clipper_output = self.business.collect_mega_clipper_output(
+                self.artifacts.get_5x_multiplier(ARTIFACT_04)
+            );
             self.clip_click(clipper_output);
             self.clip_click(mega_clipper_output);
         }

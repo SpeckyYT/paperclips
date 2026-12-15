@@ -396,11 +396,13 @@ impl PaperClips {
 
         let (picked_strat, picked_score) = self.strategy.picked_strat();
 
+        let increase_multiplier = self.artifacts.get_5x_multiplier(ARTIFACT_28);
+
         self.strategy.tourney_report(TourneyDisplay::Results(true));
         let yomi_increse = picked_score as Float
             * self.strategy.yomi_boost as Float
             * beat_boost as Float
-            * self.artifacts.get_5x_multiplier(ARTIFACT_28);
+            * increase_multiplier;
         self.strategy.yomi += yomi_increse;
 
         if self.milestone_flag < 15 {
