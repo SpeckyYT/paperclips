@@ -2,7 +2,7 @@ use std::time::Instant;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::{ARTIFACT_19, ARTIFACT_20}, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_19, ARTIFACT_20, ARTIFACT_33, ARTIFACT_34}, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
 
 // powf(10.0, 54.0);
 pub const TOTAL_MATTER: Clips = u256!(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000);
@@ -251,7 +251,7 @@ impl PaperClips {
     }
 
     pub fn encounter_hazards(&mut self) {
-        let boost = self.space.probe_haz.powf(1.6);
+        let boost = (self.space.probe_haz + self.artifacts.get_plus_3(ARTIFACT_34)).powf(1.6);
         let amount = self.space.probe_count * PROBE_HAZ_BASE_RATE / (3.0 * boost + 1.0);
         let amount = amount * if self.projects.is_active(PROJECT_129) { 0.5 } else { 1.0 };
 
@@ -313,7 +313,7 @@ impl PaperClips {
         let mut next_gen = if self.space.probe_count >= 999999999999999999999999999999999999999999999999.0 {
             0.0
         } else {
-            self.space.probe_count * PROBE_REP_BASE_RATE * self.space.probe_rep
+            self.space.probe_count * PROBE_REP_BASE_RATE * (self.space.probe_rep + self.artifacts.get_plus_3(ARTIFACT_33))
         };
 
         // Partial Spawn = early slow growth
@@ -339,14 +339,8 @@ impl PaperClips {
         self.space.available_matter += x_rate;
     }
     pub fn exploration_rate_per_tick(&self) -> Clips {
-        let probe_speed = self.space.probe_speed + match self.artifacts.is_active(ARTIFACT_19) {
-            true => 3.0,
-            false => 0.0,
-        };
-        let probe_nav = self.space.probe_nav + match self.artifacts.is_active(ARTIFACT_20) {
-            true => 3.0,
-            false => 0.0,
-        };
+        let probe_speed = self.space.probe_speed + self.artifacts.get_plus_3(ARTIFACT_19);
+        let probe_nav = self.space.probe_nav + self.artifacts.get_plus_3(ARTIFACT_20);
         let x_rate = self.space.probe_count.floor() * PROBE_X_BASE_RATE * probe_speed * probe_nav;
         x_rate.as_u256().min(TOTAL_MATTER - self.space.found_matter)
     }

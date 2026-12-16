@@ -4,7 +4,7 @@ use std::time::Duration;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{artifact::{ARTIFACT_01, ARTIFACT_04, Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
+use crate::{artifact::{ARTIFACT_01, ARTIFACT_04, ARTIFACT_06, Artifacts, ArtifactsData}, business::{Business, Clips}, combat::Combat, core::{computational::Computational, console::Console, investments::Investments, qchips::QChips, wire::Wire}, end::{Dismantle, End}, factory::Factory, project::{PROJECT_35, Projects}, rng::PCRng, sounds::Threnody, space::{Space, TOTAL_MATTER}, strategy::Strategy, util::ticks_10ms};
 
 // Can easily get changed with f128 in the future
 pub type Float = f64;
@@ -159,7 +159,7 @@ impl PaperClips {
             } else {
                 1.0
             };
-            self.clip_click((self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate).floor().as_u256());
+            self.clip_click((self.factory.pow_mod * fbst * self.factory.factory_level.floor() * self.factory.factory_rate * self.artifacts.get_5x_multiplier(ARTIFACT_06)).floor().as_u256());
         }
 
         // Then Other Probe Functions

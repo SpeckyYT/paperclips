@@ -3,7 +3,7 @@ use std::{f64::consts::E, mem::take};
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::{ARTIFACT_09, ARTIFACT_15, ARTIFACT_30}, business::Clips, project::PROJECT_130};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_09, ARTIFACT_11, ARTIFACT_15, ARTIFACT_30}, business::Clips, project::PROJECT_130};
 
 pub const FACTORY_COST: Float = 100000000.0;
 pub const HARVESTER_COST: Float = 1000000.0;
@@ -501,9 +501,7 @@ impl PaperClips {
                 1.0
             };
 
-            let mut mtr = self.factory.pow_mod
-                * dbsth
-                * h
+            let mut mtr = self.factory.pow_mod * dbsth * h
                 * self.factory.harvester_rate
                 * self.artifacts.get_5x_multiplier(ARTIFACT_09);
             mtr *= (200.0 - self.factory.swarm_slider) / 100.0;
@@ -528,7 +526,9 @@ impl PaperClips {
                 1.0
             };
 
-            let mut wire = self.factory.pow_mod * dbstw * w * self.factory.wire_drone_rate;
+            let mut wire = self.factory.pow_mod * dbstw * w
+                * self.factory.wire_drone_rate
+                * self.artifacts.get_5x_multiplier(ARTIFACT_11);
             wire *= (200.0 - self.factory.swarm_slider) / 100.0;
             wire = wire.min(self.space.acquired_matter);
 

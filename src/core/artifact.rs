@@ -2,7 +2,7 @@ use arrayvec::ArrayVec;
 use eframe::egui::{ImageSource, include_image};
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips};
+use crate::{Float, PaperClips, business::Clips};
 
 pub const MAX_ACTIVE_ARTIFACTS: usize = 5;
 
@@ -52,6 +52,13 @@ impl Artifacts {
         match self.is_active(artifact) {
             true => 5.0,
             false => 1.0,
+        }
+    }
+    #[inline]
+    pub fn get_plus_3(&self, artifact: impl AsRef<Artifact>) -> Float {
+        match self.is_active(artifact) {
+            true => 3.0,
+            false => 0.0,
         }
     }
 }
@@ -105,6 +112,8 @@ pub struct ArtifactsData {
     pub artifact_50: bool,
     #[serde(default)]
     pub artifact_24: bool,
+    #[serde(default)]
+    pub artifact_49: bool,
 }
 
 impl PaperClips {
@@ -114,6 +123,10 @@ impl PaperClips {
             if selected_artifact == &ARTIFACT_50 && !self.artifacts_data.artifact_50 {
                 self.artifacts_data.artifact_50 = true;
                 self.computational.creativity *= 2.0;
+            }
+            if selected_artifact == &ARTIFACT_49 && !self.artifacts_data.artifact_49 {
+                self.artifacts_data.artifact_49 = true;
+                self.business.clips *= Clips::new(10);
             }
         }
     }

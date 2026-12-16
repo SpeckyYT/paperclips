@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use ethnum::{AsU256, U256};
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::ARTIFACT_43, end::Dismantle, util::{floor_to, round_to}};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_18, ARTIFACT_43}, end::Dismantle, util::{floor_to, round_to}};
 
 pub type Clips = U256;
 
@@ -165,6 +165,16 @@ impl PaperClips {
         }
         self.business.clipper_cost = (1.1 as Float).powf(self.business.clipper_level) + 5.0;
     }
+    pub fn make_mega_clipper(&mut self) {
+        if self.business.funds >= self.business.mega_clipper_cost {
+            self.business.funds -= self.business.mega_clipper_cost;
+            self.business.mega_clipper_level += 1.0;
+        }
+        if self.artifacts.is_active(ARTIFACT_18) && self.rng.random_bool(0.06, true) {
+            self.business.mega_clipper_level += 6.0;
+        }
+        self.business.mega_clipper_cost = (1.07 as Float).powf(self.business.mega_clipper_level) * 1000.0;
+    }
 }
 
 impl Business {
@@ -221,13 +231,6 @@ impl Business {
         let marketing = (1.1 as Float).powf((self.marketing_lvl - 1) as Float);
         self.demand = 0.8 / self.margin * marketing * self.marketing_effectiveness * self.demand_boost;
         self.demand += self.demand / 10.0 * self.prestige_u as Float;
-    }
-    pub fn make_mega_clipper(&mut self) {
-        if self.funds >= self.mega_clipper_cost {
-            self.funds -= self.mega_clipper_cost;
-            self.mega_clipper_level += 1.0;
-        }
-        self.mega_clipper_cost = (1.07 as Float).powf(self.mega_clipper_level) * 1000.0;
     }
     #[inline]
     pub fn scaled_demand(&self) -> Float {

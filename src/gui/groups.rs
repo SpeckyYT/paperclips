@@ -156,7 +156,7 @@ impl Gui {
                 ui.horizontal(|ui| {
                     ui.add_enabled_ui(pc.business.funds >= pc.business.mega_clipper_cost, |ui| {
                         if ui.button("MegaClippers").clicked() {
-                            pc.business.make_mega_clipper();
+                            pc.make_mega_clipper();
                         }
                     });
                     ui.label(format!("{:.0}", pc.business.mega_clipper_level));

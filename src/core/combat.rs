@@ -3,7 +3,7 @@ use std::array;
 use arrayvec::ArrayString;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, combat::{battle_name::{BATTLE_NAMES, BattleName, BattleNumbers, max_battlename_len}, ship::{Ship, Status, Team}}, project::{PROJECT_121, PROJECT_134}, rng::PCRng};
+use crate::{Float, PaperClips, artifact::ARTIFACT_38, combat::{battle_name::{BATTLE_NAMES, BattleName, BattleNumbers, max_battlename_len}, ship::{Ship, Status, Team}}, project::{PROJECT_121, PROJECT_134}, rng::PCRng};
 
 pub mod ship;
 pub mod battle_name;
@@ -210,7 +210,9 @@ impl PaperClips {
         let space = &mut self.space;
         let combat = &mut self.combat;
 
-        let px = space.probe_combat * PROBE_COMBAT_BASE_RATE;
+        let probe_combat = space.probe_combat + self.artifacts.get_plus_3(ARTIFACT_38);
+
+        let px = probe_combat * PROBE_COMBAT_BASE_RATE;
         let dx = DRIFTER_COMBAT;
 
         let ooda = if combat.attack_speed_flag { space.probe_speed * 0.2 } else { 0.0 };
@@ -242,7 +244,7 @@ impl PaperClips {
                         DEATH_THRESHOLD + ooda,
                     ),
                     Team::Right => (
-                        (self.rng.random_float(false) * px + space.probe_combat * 0.1)
+                        (self.rng.random_float(false) * px + probe_combat * 0.1)
                             * (teams.0 as Float / teams.1 as Float) * 0.5,
                         DEATH_THRESHOLD,
                     ),

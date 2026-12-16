@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40, ARTIFACT_42}, core::Float};
+use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40, ARTIFACT_41, ARTIFACT_42}, core::Float};
 
 pub const CREATIVITY_THRESHOLD: Float = 400.0;
 pub const MEM_SIZE: u32 = 1000;
@@ -133,7 +133,11 @@ impl PaperClips {
                 true => 1.0 + 0.02 * comp.processors as Float,
                 false => 1.0,
             };
-            let op_cycle = (comp.processors as Float + factories_as_processors) / 10.0
+            let boltzmann_brain = match self.artifacts.is_active(ARTIFACT_41) {
+                false => 0.0,
+                true => 10.0,
+            };
+            let op_cycle = (comp.processors as Float + factories_as_processors + boltzmann_brain) / 10.0
                 * boundary_multiplier
                 * infinitesimal_multiplier;
             let op_buf = comp.max_operations() as Float - comp.operations;
