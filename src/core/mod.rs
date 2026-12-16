@@ -137,7 +137,7 @@ impl PaperClips {
 
         // First, Explore
         if self.space.probe_count >= 1.0 {
-            self.space.explore_universe();
+            self.explore_universe();
         }
         // Then, Drones
         // if !self.human_flag && !self.space.space_flag {

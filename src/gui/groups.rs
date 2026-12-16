@@ -141,7 +141,7 @@ impl Gui {
                 ui.horizontal(|ui| {
                     ui.add_enabled_ui(pc.business.funds >= pc.business.clipper_cost, |ui| {
                         if ui.button("AutoClippers").clicked() {
-                            pc.business.make_clipper();
+                            pc.make_clipper();
                         }
                     });
                     ui.label(format!("{:.0}", pc.business.clipper_level));
@@ -689,7 +689,7 @@ impl Gui {
             ui.label(format!(
                 "({} g per sec)",
                 number_cruncher(
-                    (self.paperclips.space.exploration_rate_per_tick().as_f64() * 100.0).as_u256(),
+                    (self.paperclips.exploration_rate_per_tick().as_f64() * 100.0).as_u256(),
                     Some(1)
                 )
             ));
@@ -945,8 +945,8 @@ impl Gui {
             ui.heading("Power");
             ui.separator();
 
+            let supply = pc.power_supply();
             let factory = &pc.factory;
-            let supply = factory.power_supply();
             let factory_demand = factory.power_factory_demand();
             let drone_demand = factory.power_drone_demand();
             let demand = factory_demand + drone_demand;

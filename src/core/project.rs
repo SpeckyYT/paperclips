@@ -2,7 +2,7 @@ use std::{borrow::Cow, time::Instant};
 
 use eframe::egui::{Id, Modal, Ui};
 use ethnum::AsU256;
-use crate::{Float, PaperClips, artifact::ARTIFACT_16, business::Clips, combat::THRENODY_START, computational::{MEM_SIZE, Trust}, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_16, ARTIFACT_39}, business::Clips, combat::THRENODY_START, computational::{MEM_SIZE, Trust}, end::Dismantle, space::PROBE_COST, strategy::strategies::*};
 use ProjectStatus::*;
 use arrayvec::ArrayVec;
 use serde::{Deserialize, Serialize};
@@ -1055,7 +1055,13 @@ projects! {
     }
     PROJECT_133 {
         title: |pc| format!("{THRENODY_START} {}", pc.combat.threnody_title),
-        description: "Gain 10,000 honor",
+        description: |pc| format!(
+            "Gain {} honor",
+            match pc.artifacts.is_active(ARTIFACT_39) {
+                true => "50,000",
+                false => "10,000",
+            }
+        ),
         trigger: |pc| pc.projects.is_active(PROJECT_121) && pc.space.probe_design_trust_used() >= pc.space.max_trust,
         cost: (
             |pc| format!("({:.0} creat, {:.0} yomi)", pc.threnody.cost, pc.threnody.cost / 10),
@@ -1066,7 +1072,10 @@ projects! {
             pc.computational.creativity -= pc.threnody.cost as Float;
             pc.strategy.yomi -= (pc.threnody.cost / 10)  as Float;
             pc.threnody.cost += 10000;
-            pc.combat.honor += 10000;
+            pc.combat.honor += match pc.artifacts.is_active(ARTIFACT_39) {
+                true => 50_000,
+                false => 10_000,
+            };
             if pc.artifacts.is_active(ARTIFACT_16) { // TODO: is threnody considered a monument?
                 pc.strategy.yomi *= 2.0;
             }

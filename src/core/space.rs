@@ -2,7 +2,7 @@ use std::time::Instant;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_19, ARTIFACT_20}, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
 
 // powf(10.0, 54.0);
 pub const TOTAL_MATTER: Clips = u256!(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000);
@@ -196,16 +196,6 @@ impl Space {
         }
     }
 
-    pub fn exploration_rate_per_tick(&self) -> Clips {
-        let x_rate = self.probe_count.floor() * PROBE_X_BASE_RATE * self.probe_speed * self.probe_nav;
-        x_rate.as_u256().min(TOTAL_MATTER - self.found_matter)
-    }
-
-    pub fn explore_universe(&mut self) {
-        let x_rate = self.exploration_rate_per_tick();
-        self.found_matter += x_rate;
-        self.available_matter += x_rate;
-    }
     #[inline]
     pub fn update_probe_trust_cost(&mut self) {
         self.probe_trust_cost = ((self.probe_trust + 1.0).powf(1.47) * 500.0).floor();
@@ -342,5 +332,22 @@ impl PaperClips {
 
         self.space.probe_descendents += next_gen.as_f64();
         self.space.probe_count += next_gen.as_f64();
+    }
+    pub fn explore_universe(&mut self) {
+        let x_rate = self.exploration_rate_per_tick();
+        self.space.found_matter += x_rate;
+        self.space.available_matter += x_rate;
+    }
+    pub fn exploration_rate_per_tick(&self) -> Clips {
+        let probe_speed = self.space.probe_speed + match self.artifacts.is_active(ARTIFACT_19) {
+            true => 3.0,
+            false => 0.0,
+        };
+        let probe_nav = self.space.probe_nav + match self.artifacts.is_active(ARTIFACT_20) {
+            true => 3.0,
+            false => 0.0,
+        };
+        let x_rate = self.space.probe_count.floor() * PROBE_X_BASE_RATE * probe_speed * probe_nav;
+        x_rate.as_u256().min(TOTAL_MATTER - self.space.found_matter)
     }
 }

@@ -1,7 +1,7 @@
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{business::Clips, core::{Float, PaperClips}, rng::PCRng};
+use crate::{artifact::ARTIFACT_48, business::Clips, core::{Float, PaperClips}, rng::PCRng};
 
 // soft max is 250
 pub type PriceTimer = u8;
@@ -84,7 +84,10 @@ impl PaperClips {
         if self.business.funds >= self.wire.cost {
             self.wire.price_timer = 0;
             self.wire.count += self.wire.supply.as_u256();
-            self.business.funds -= self.wire.cost;
+            self.business.funds -= match self.artifacts.is_active(ARTIFACT_48) {
+                true if self.rng.random_bool(0.5, true) => 0.0,
+                _ => self.wire.cost,
+            };
             self.wire.purchase = self.wire.purchase.saturating_add(1);
             self.wire.base_price += 0.05;
             // update wire

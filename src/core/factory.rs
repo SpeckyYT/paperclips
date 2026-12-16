@@ -3,7 +3,7 @@ use std::{f64::consts::E, mem::take};
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::{ARTIFACT_09, ARTIFACT_30}, business::Clips, project::PROJECT_130};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_09, ARTIFACT_15, ARTIFACT_30}, business::Clips, project::PROJECT_130};
 
 pub const FACTORY_COST: Float = 100000000.0;
 pub const HARVESTER_COST: Float = 1000000.0;
@@ -306,6 +306,13 @@ impl PaperClips {
         factory.update_harvester_drone_prices();
     }
 
+    #[inline]
+    pub fn power_supply(&self) -> Float {
+        self.factory.farm_level as Float
+            * self.factory.farm_rate / 100.0
+            * self.artifacts.get_5x_multiplier(ARTIFACT_15)
+    }
+
     pub fn factory_reboot(&mut self) {
         self.factory.factory_level = 0.0;
         self.business.unused_clips += take(&mut self.factory.factory_bill).as_u256();
@@ -377,7 +384,7 @@ impl PaperClips {
 
     pub fn update_power(&mut self) {
         if !self.human_flag && !self.space.space_flag {
-            let supply = self.factory.power_supply();
+            let supply = self.power_supply();
             let d_demand = self.factory.power_drone_demand();
             let f_demand = self.factory.power_factory_demand();
             let demand = d_demand + f_demand;
@@ -561,10 +568,6 @@ macro_rules! update_prices {
 }
 
 impl Factory {
-    #[inline]
-    pub const fn power_supply(&self) -> Float {
-        self.farm_level as Float * self.farm_rate / 100.0
-    }
     #[inline]
     pub const fn power_drone_demand(&self) -> Float {
         self.harvester_level as Float * self.drone_power_rate / 100.0 +
