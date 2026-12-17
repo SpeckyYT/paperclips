@@ -82,7 +82,8 @@ impl Wire {
 }
 
 impl PaperClips {
-    pub fn buy_wire(&mut self) {
+    #[inline]
+    pub fn buy_wire(&mut self) -> bool {
         if self.business.funds >= self.wire.cost {
             self.wire.price_timer = 0;
             self.wire.count += self.wire.supply.as_u256();
@@ -92,19 +93,17 @@ impl PaperClips {
             };
             self.wire.purchase = self.wire.purchase.saturating_add(1);
             self.wire.base_price += 0.05;
-            // update wire
-            // update funds
+            true
+        } else {
+            false
         }
     }
     pub fn wire_buyer(&mut self) {
         loop {
             let wire_buyer_enabled = self.human_flag && self.wire.buyer_flag && self.wire.buyer_status;
             let running_out_of_clips = self.wire.count == Clips::new(0) || Float::from(self.wire.count) - Float::from(self.business.clip_rate) * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
-            if wire_buyer_enabled && running_out_of_clips {
-                self.buy_wire();
-            } else {
-                break
-            }
+            if !wire_buyer_enabled || !running_out_of_clips { break }
+            if !self.buy_wire() { break }
         }
     }
 }

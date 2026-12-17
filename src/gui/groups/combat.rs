@@ -51,7 +51,7 @@ impl Gui {
             }
 
             ui.add_space(6.0);
-            let width = ui.available_width().min(620.0).max(1.0);
+            let width = ui.available_width().clamp(1.0, 620.0);
             let height = width * BATTLE_HEIGHT as f32 / BATTLE_WIDTH as f32;
             let (response, painter) =
                 ui.allocate_painter(Vec2::new(width, height), Sense::HOVER);
