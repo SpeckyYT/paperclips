@@ -30,8 +30,6 @@ pub mod cheat;
 pub mod rng;
 pub(crate) mod serde_adapters;
 
-const WIRE_BUYER_CLIP_RATE_MULTIPLIER: f64 = 0.015; // 1 second / 100 ticks + 5% (the 5% isn't really required) 
-
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaperClips {
     pub ticks: Ticks,
@@ -129,11 +127,7 @@ impl PaperClips {
         }
 
         // WireBuyer
-        let wire_buyer_enabled = self.human_flag && self.wire.buyer_flag && self.wire.buyer_status;
-        let running_out_of_clips = self.wire.count == Clips::new(0) || Float::from(self.wire.count) - Float::from(self.business.clip_rate) * WIRE_BUYER_CLIP_RATE_MULTIPLIER <= 0.0;
-        if wire_buyer_enabled && running_out_of_clips {
-            self.buy_wire();
-        }
+        self.wire_buyer();
 
         // First, Explore
         if self.space.probe_count >= 1.0 {

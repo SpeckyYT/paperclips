@@ -118,8 +118,9 @@ pub struct ArtifactsData {
 
 impl PaperClips {
     #[inline]
-    pub fn activate_artifact(&mut self, selected_artifact: &Artifact) {
-        if self.artifacts.activate_artifact(selected_artifact) {
+    pub fn activate_artifact(&mut self, selected_artifact: &Artifact) -> bool {
+        let activation_successful = self.artifacts.activate_artifact(selected_artifact);
+        if activation_successful {
             if selected_artifact == &ARTIFACT_50 && !self.artifacts_data.artifact_50 {
                 self.artifacts_data.artifact_50 = true;
                 self.computational.creativity *= 2.0;
@@ -129,6 +130,7 @@ impl PaperClips {
                 self.business.clips *= Clips::new(10);
             }
         }
+        activation_successful
     }
     #[inline]
     pub fn momentum_incrementor(&self) -> Float {

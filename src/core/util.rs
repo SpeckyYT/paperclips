@@ -17,24 +17,24 @@ pub fn time_cruncher(t: Duration) -> String {
     let m = (secs % 3600) / 60;
     let s = secs % 60;
 
-    let mut string = String::with_capacity(30);
+    let mut string = String::with_capacity(16+1+5 + 2+1+7 + 2+1+7);
 
     if h > 0 {
         string.push_str(&h.to_string());
         string.push_str(" hour");
-        if h > 1 { string.push('s'); }
+        if h != 1 { string.push('s'); }
         string.push(' ');
     }
     if m > 0 {
         string.push_str(&m.to_string());
         string.push_str(" minute");
-        if m > 1 { string.push('s'); }
+        if m != 1 { string.push('s'); }
         string.push(' ');
     }
-    if s > 0 {
+    if s > 0 || string.is_empty() {
         string.push_str(&s.to_string());
         string.push_str(" second");
-        if s > 1 { string.push('s'); }
+        if s != 1 { string.push('s'); }
         string.push(' ');
     }
 

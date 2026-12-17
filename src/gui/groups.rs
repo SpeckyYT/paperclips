@@ -3,7 +3,7 @@ use std::{borrow::Cow, time::{Duration, Instant}};
 use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ARTIFACT_02, ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_127, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_and_plural, number_cruncher, time_cruncher}};
+use paperclips::{Float, artifact::{ARTIFACT_02, ARTIFACTS, ArtifactKind, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_127, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_and_plural, number_cruncher, time_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -1213,6 +1213,10 @@ impl Gui {
             }
             if ui.button("Reset Prestige").clicked() {
                 pc.reset_prestige();
+            }
+            if ui.button("Unlock All Artifacts").clicked() {
+                pc.reset_artifacts();
+                pc.artifacts.unlocked_artifacts.extend(&ARTIFACTS);
             }
             if ui.button("Reset Artifacts").clicked() {
                 pc.reset_artifacts();
