@@ -838,42 +838,40 @@ impl Gui {
             || pc.end.is_dismantled(Dismantle::Probes)
             && pc.end.timer1 >= 150 { return }
 
-        if pc.end.not_dismantled(Dismantle::Probes) {
-            ui.group(|ui| {
-                ui.heading("Von Neumann Probe Design");
-                ui.separator();
+        ui.group(|ui| {
+            ui.heading("Von Neumann Probe Design");
+            ui.separator();
 
-                let trust_used = pc.space.probe_design_trust_used();
-                ui.label(format!(
-                    "Trust: {:.0} / {:.0} ({:.0} Max)",
-                    trust_used, pc.space.probe_trust, pc.space.max_trust
-                ));
+            let trust_used = pc.space.probe_design_trust_used();
+            ui.label(format!(
+                "Trust: {:.0} / {:.0} ({:.0} Max)",
+                trust_used, pc.space.probe_trust, pc.space.max_trust
+            ));
 
-                let designs = [
-                    ("Speed", ProbeDesign::Speed, "Modifies rate of exploration"),
-                    ("Exploration", ProbeDesign::Exploration, "Rate at which probes gain access to new matter"),
-                    ("Self-Replication", ProbeDesign::SelfReplication, "Rate at which probes generate more probes (each new probe costs 100 quadrillion clips)"),
-                    ("Hazard Remediation", ProbeDesign::HazardRemediation, "Reduces damage from dust, junk, radiation, and general entropic decay"),
-                    ("Factory Production", ProbeDesign::FactoryProduction, "Rate at which probes build factories (each new factory costs 100 million clips)"),
-                    ("Harvester Drone Production", ProbeDesign::HarvesterProduction, "Rate at which probes spawn Harvester Drones (each new drone costs 2 million clips)"),
-                    ("Wire Drone Production", ProbeDesign::WireProduction, "Rate at which probes spawn Wire Drones (each new drone costs 2 million clips)"),
-                ];
+            let designs = [
+                ("Speed", ProbeDesign::Speed, "Modifies rate of exploration"),
+                ("Exploration", ProbeDesign::Exploration, "Rate at which probes gain access to new matter"),
+                ("Self-Replication", ProbeDesign::SelfReplication, "Rate at which probes generate more probes (each new probe costs 100 quadrillion clips)"),
+                ("Hazard Remediation", ProbeDesign::HazardRemediation, "Reduces damage from dust, junk, radiation, and general entropic decay"),
+                ("Factory Production", ProbeDesign::FactoryProduction, "Rate at which probes build factories (each new factory costs 100 million clips)"),
+                ("Harvester Drone Production", ProbeDesign::HarvesterProduction, "Rate at which probes spawn Harvester Drones (each new drone costs 2 million clips)"),
+                ("Wire Drone Production", ProbeDesign::WireProduction, "Rate at which probes spawn Wire Drones (each new drone costs 2 million clips)"),
+            ];
 
-                for (label, design, description) in designs {
-                    Self::draw_probe_design_row(ui, pc, label, design, description);
-                }
+            for (label, design, description) in designs {
+                Self::draw_probe_design_row(ui, pc, label, design, description);
+            }
 
-                if pc.projects.is_active(PROJECT_131) {
-                    Self::draw_probe_design_row(
-                        ui,
-                        pc,
-                        "Combat",
-                        ProbeDesign::Combat,
-                        "Determines offensive and defensive effectiveness in battle",
-                    );
-                }
-            });
-        }
+            if pc.projects.is_active(PROJECT_131) {
+                Self::draw_probe_design_row(
+                    ui,
+                    pc,
+                    "Combat",
+                    ProbeDesign::Combat,
+                    "Determines offensive and defensive effectiveness in battle",
+                );
+            }
+        });
 
         let probes_dismantled = pc.end.is_dismantled(Dismantle::Probes);
         let probe_trust_visible = !(probes_dismantled && pc.end.timer1 >= 50);

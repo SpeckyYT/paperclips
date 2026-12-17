@@ -1,5 +1,7 @@
 use crate::{core::strategy::{Move::{self, *}, Position, Side::*, StrategyGrid, util::{find_biggest_payoff, what_beats_last}}, rng::PCRng};
 
+// TODO: adding a strat while a tourney is running also includes the running tourney when it shouldn't. needs to be checked and fixed
+
 #[derive(Debug, Clone, Copy)]
 pub struct Strat {
     pub name: &'static str,

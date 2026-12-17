@@ -30,8 +30,7 @@ impl PartialEq for RngKind {
 
 impl PCRng {
     #[inline]
-    pub fn random_bool(&mut self, mut probability: f64, best: bool) -> bool {
-        probability = probability.clamp(0.0, 1.0);
+    pub fn random_bool(&mut self, probability: f64, best: bool) -> bool {
         if probability >= 1.0 { return true }
         if probability <= 0.0 { return false }
         match self.rng_kind {
