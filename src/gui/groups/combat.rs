@@ -104,7 +104,7 @@ impl Gui {
         ui.group(|ui| {
             ui.label(format!(
                 "Honor: {}",
-                number_cruncher(self.paperclips.combat.honor.as_u256(), Some(1))
+                self.paperclips.combat.honor
             ));
         });
     }

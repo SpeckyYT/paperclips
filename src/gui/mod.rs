@@ -126,9 +126,8 @@ impl App for Gui {
                     self.draw_strategy_group(right);
 
                     self.draw_combat_group(right);
-                    self.draw_probe_design_group(right);
-
                     self.draw_honor_group(right);
+                    self.draw_probe_design_group(right);
 
                     self.draw_power_group(right);
                     

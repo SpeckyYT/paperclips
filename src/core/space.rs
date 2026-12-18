@@ -2,7 +2,7 @@ use std::time::Instant;
 use ethnum::AsU256;
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::{ARTIFACT_19, ARTIFACT_20, ARTIFACT_33, ARTIFACT_34}, business::Clips, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
+use crate::{Float, PaperClips, artifact::{ARTIFACT_19, ARTIFACT_20, ARTIFACT_33, ARTIFACT_34}, business::Clips, combat::Honor, factory::{FACTORY_COST, HARVESTER_COST, WIRE_DRONE_COST}, project::{PROJECT_129, PROJECT_148}, u256};
 
 // powf(10.0, 54.0);
 pub const TOTAL_MATTER: Clips = u256!(1_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000_000);
@@ -26,6 +26,8 @@ pub const PROBE_WIRE_BASE_RATE: Float = 0.000002;
 pub const PROBE_DRIFT_BASE_RATE: Float = 0.000001;
 /// # probeRepBaseRate
 pub const PROBE_REP_BASE_RATE: Float = 0.00005;
+/// # maxTrustCost
+pub const MAX_TRUST_COST: Honor = 91118; // 91117.99
 
 pub const SPAWN_HARVESTER_COST: Float = 2.0 * HARVESTER_COST;
 pub const SPAWN_WIRE_DRONE_COST: Float = 2.0 * WIRE_DRONE_COST;
@@ -238,6 +240,14 @@ impl PaperClips {
         self.space.probe_trust += 1.0;
         self.space.update_probe_trust_cost();
         self.console.push("WARNING: Risk of value drift increased");
+    }
+
+    pub fn increase_max_trust(&mut self) {
+        if self.combat.honor >= MAX_TRUST_COST {
+            self.combat.honor -= MAX_TRUST_COST;
+            self.space.max_trust += 10.0;
+            self.console.push("Maximum trust increased, probe design space expanded");
+        }
     }
 
     pub fn make_probe(&mut self) {
