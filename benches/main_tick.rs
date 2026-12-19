@@ -52,15 +52,15 @@ fn configured_game(space_stage: bool) -> PaperClips {
     game.space.space_flag = space_stage;
     game.space.available_matter = TOTAL_MATTER;
     game.space.probe_count = 1_000_000.0;
-    game.space.probe_trust = 10.0;
-    game.space.probe_speed = 10.0;
-    game.space.probe_nav = 10.0;
-    game.space.probe_rep = 10.0;
-    game.space.probe_haz = 10.0;
-    game.space.probe_fac = 10.0;
-    game.space.probe_harv = 10.0;
-    game.space.probe_wire = 10.0;
-    game.space.max_trust = 20.0;
+    game.space.probe_trust = 10;
+    game.space.probe_speed = 10;
+    game.space.probe_nav = 10;
+    game.space.probe_rep = 10;
+    game.space.probe_haz = 10;
+    game.space.probe_fac = 10;
+    game.space.probe_harv = 10;
+    game.space.probe_wire = 10;
+    game.space.max_trust = 20;
     game.space.drifter_count = 2_000_000.0;
 
     game.strategy.engine_flag = true;

@@ -210,12 +210,12 @@ impl PaperClips {
         let space = &mut self.space;
         let combat = &mut self.combat;
 
-        let probe_combat = space.probe_combat + self.artifacts.get_plus_3(ARTIFACT_38);
+        let probe_combat = space.probe_combat as Float + self.artifacts.get_plus_3(ARTIFACT_38);
 
         let px = probe_combat * PROBE_COMBAT_BASE_RATE;
         let dx = DRIFTER_COMBAT;
 
-        let ooda = if combat.attack_speed_flag { space.probe_speed * 0.2 } else { 0.0 };
+        let ooda = if combat.attack_speed_flag { space.probe_speed as Float * 0.2 } else { 0.0 };
 
         for cell in grid.iter_mut().flatten() {
             // First Check if there are enough ships in this cell to do combat

@@ -32,6 +32,8 @@ pub const MAX_TRUST_COST: Honor = 91118; // 91117.99
 pub const SPAWN_HARVESTER_COST: Float = 2.0 * HARVESTER_COST;
 pub const SPAWN_WIRE_DRONE_COST: Float = 2.0 * WIRE_DRONE_COST;
 
+pub type ProbeTrust = u32;
+
 // Mirrors the affordability checks in paperclips/docs/main2.js: spawnFactories, spawnHarvesters, and spawnWireDrones.
 fn affordable_spawn_amount(amount: Float, cost: Float, available_clips: Clips) -> Float {
     let available_clips = available_clips.as_f64();
@@ -78,33 +80,32 @@ pub struct Space {
     pub probe_count: Float,
     pub probe_launch_level: Float,
 
-    // TODO: change to u8 or something
     /// # probeTrust
-    pub probe_trust: Float,
+    pub probe_trust: ProbeTrust,
     /// # probeTrustCost
     pub probe_trust_cost: Float,
     /// # probeUsedTrust
-    pub probe_used_trust: Float,
+    pub probe_used_trust: ProbeTrust,
     /// # maxTrust
-    pub max_trust: Float,
+    pub max_trust: ProbeTrust,
 
     /// # probeSpeed
-    pub probe_speed: Float,
+    pub probe_speed: ProbeTrust,
     /// # probeNav
     /// "Exploration"
-    pub probe_nav: Float,
+    pub probe_nav: ProbeTrust,
     /// # probeRep
-    pub probe_rep: Float,
+    pub probe_rep: ProbeTrust,
     /// # probeHaz
-    pub probe_haz: Float,
+    pub probe_haz: ProbeTrust,
     /// # probeFac
-    pub probe_fac: Float,
+    pub probe_fac: ProbeTrust,
     /// # probeHarv
-    pub probe_harv: Float,
+    pub probe_harv: ProbeTrust,
     /// # probeWire
-    pub probe_wire: Float,
+    pub probe_wire: ProbeTrust,
     /// # probeCombat
-    pub probe_combat: Float,
+    pub probe_combat: ProbeTrust,
 
     /// # partialProbeHaz
     pub partial_probe_haz: Float,
@@ -143,19 +144,19 @@ impl Default for Space {
             probe_count: 0.0,
             probe_launch_level: 0.0,
 
-            probe_trust: 0.0,
+            probe_trust: 0,
             probe_trust_cost: 0.0,
-            probe_used_trust: 0.0,
-            max_trust: 20.0,
+            probe_used_trust: 0,
+            max_trust: 20,
 
-            probe_speed: 0.0,
-            probe_nav: 0.0,
-            probe_rep: 0.0,
-            probe_haz: 0.0,
-            probe_fac: 0.0,
-            probe_harv: 0.0,
-            probe_wire: 0.0,
-            probe_combat: 0.0,
+            probe_speed: 0,
+            probe_nav: 0,
+            probe_rep: 0,
+            probe_haz: 0,
+            probe_fac: 0,
+            probe_harv: 0,
+            probe_wire: 0,
+            probe_combat: 0,
 
             partial_probe_haz: 0.0,
             partial_probe_spawn: 0.0,
@@ -174,7 +175,7 @@ impl Default for Space {
 }
 
 impl Space {
-    pub fn probe_design_trust_used(&self) -> Float {
+    pub fn probe_design_trust_used(&self) -> ProbeTrust {
         self.probe_speed
             + self.probe_nav
             + self.probe_rep
@@ -185,7 +186,7 @@ impl Space {
             + self.probe_combat
     }
 
-    pub fn probe_design_level(&self, design: ProbeDesign) -> Float {
+    pub fn probe_design_level(&self, design: ProbeDesign) -> ProbeTrust {
         match design {
             ProbeDesign::Speed => self.probe_speed,
             ProbeDesign::Exploration => self.probe_nav,
@@ -200,7 +201,7 @@ impl Space {
 
     #[inline]
     pub fn update_probe_trust_cost(&mut self) {
-        self.probe_trust_cost = ((self.probe_trust + 1.0).powf(1.47) * 500.0).floor();
+        self.probe_trust_cost = ((self.probe_trust as Float + 1.0).powf(1.47) * 500.0).floor();
     }
 }
 
@@ -208,23 +209,23 @@ impl PaperClips {
     pub fn adjust_probe_design(&mut self, design: ProbeDesign, increase: bool) {
         let current_level = self.space.probe_design_level(design);
         if increase {
-            if self.space.probe_design_trust_used() >= self.space.probe_trust {
+            if self.space.probe_design_trust_used() >= self.space.probe_trust.into() {
                 return;
             }
-        } else if current_level < 1.0 {
+        } else if current_level < 1 {
             return;
         }
 
-        let change = if increase { 1.0 } else { -1.0 };
+        let change = if increase { 1 } else { -1 };
         match design {
-            ProbeDesign::Speed => self.space.probe_speed += change,
-            ProbeDesign::Exploration => self.space.probe_nav += change,
-            ProbeDesign::SelfReplication => self.space.probe_rep += change,
-            ProbeDesign::HazardRemediation => self.space.probe_haz += change,
-            ProbeDesign::FactoryProduction => self.space.probe_fac += change,
-            ProbeDesign::HarvesterProduction => self.space.probe_harv += change,
-            ProbeDesign::WireProduction => self.space.probe_wire += change,
-            ProbeDesign::Combat => self.space.probe_combat += change,
+            ProbeDesign::Speed => self.space.probe_speed = self.space.probe_speed.saturating_add_signed(change),
+            ProbeDesign::Exploration => self.space.probe_nav = self.space.probe_nav.saturating_add_signed(change),
+            ProbeDesign::SelfReplication => self.space.probe_rep = self.space.probe_rep.saturating_add_signed(change),
+            ProbeDesign::HazardRemediation => self.space.probe_haz = self.space.probe_haz.saturating_add_signed(change),
+            ProbeDesign::FactoryProduction => self.space.probe_fac = self.space.probe_fac.saturating_add_signed(change),
+            ProbeDesign::HarvesterProduction => self.space.probe_harv = self.space.probe_harv.saturating_add_signed(change),
+            ProbeDesign::WireProduction => self.space.probe_wire = self.space.probe_wire.saturating_add_signed(change),
+            ProbeDesign::Combat => self.space.probe_combat = self.space.probe_combat.saturating_add_signed(change),
         }
         self.space.probe_used_trust = self.space.probe_design_trust_used();
     }
@@ -237,7 +238,7 @@ impl PaperClips {
         }
 
         self.strategy.yomi -= self.space.probe_trust_cost;
-        self.space.probe_trust += 1.0;
+        self.space.probe_trust += 1;
         self.space.update_probe_trust_cost();
         self.console.push("WARNING: Risk of value drift increased");
     }
@@ -245,7 +246,7 @@ impl PaperClips {
     pub fn increase_max_trust(&mut self) {
         if self.combat.honor >= MAX_TRUST_COST {
             self.combat.honor -= MAX_TRUST_COST;
-            self.space.max_trust += 10.0;
+            self.space.max_trust += 10;
             self.console.push("Maximum trust increased, probe design space expanded");
         }
     }
@@ -261,7 +262,7 @@ impl PaperClips {
     }
 
     pub fn encounter_hazards(&mut self) {
-        let boost = (self.space.probe_haz + self.artifacts.get_plus_3(ARTIFACT_34)).powf(1.6);
+        let boost = (self.space.probe_haz as Float + self.artifacts.get_plus_3(ARTIFACT_34)).powf(1.6);
         let amount = self.space.probe_count * PROBE_HAZ_BASE_RATE / (3.0 * boost + 1.0);
         let amount = amount * if self.projects.is_active(PROJECT_129) { 0.5 } else { 1.0 };
 
@@ -280,14 +281,14 @@ impl PaperClips {
         }
     }
     pub fn spawn_factories(&mut self) {
-        let desired = self.space.probe_count * PROBE_FAC_BASE_RATE * self.space.probe_fac;
+        let desired = self.space.probe_count * PROBE_FAC_BASE_RATE * self.space.probe_fac as Float;
         let amount = affordable_spawn_amount(desired, FACTORY_COST, self.business.unused_clips);
         self.business.unused_clips -= (amount * FACTORY_COST).round().as_u256();
         self.factory.factory_level += amount;
         self.factory.update_max_levels();
     }
     pub fn spawn_harvesters(&mut self) {
-        let desired = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv;
+        let desired = self.space.probe_count * PROBE_HARV_BASE_RATE * self.space.probe_harv as Float;
         let amount = affordable_spawn_amount(
             desired,
             SPAWN_HARVESTER_COST,
@@ -298,7 +299,7 @@ impl PaperClips {
         self.factory.update_max_levels();
     }
     pub fn spawn_wire_drones(&mut self) {
-        let desired = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire;
+        let desired = self.space.probe_count * PROBE_WIRE_BASE_RATE * self.space.probe_wire as Float;
         let amount = affordable_spawn_amount(
             desired,
             SPAWN_WIRE_DRONE_COST,
@@ -312,7 +313,7 @@ impl PaperClips {
         let amount = if self.projects.is_active(PROJECT_148) {
             0.0
         } else {
-            (self.space.probe_count * PROBE_DRIFT_BASE_RATE * self.space.probe_trust.powf(1.2))
+            (self.space.probe_count * PROBE_DRIFT_BASE_RATE * (self.space.probe_trust as Float).powf(1.2))
                 .min(self.space.probe_count)
         };
         self.space.probe_count -= amount;
@@ -323,7 +324,7 @@ impl PaperClips {
         let mut next_gen = if self.space.probe_count >= 999999999999999999999999999999999999999999999999.0 {
             0.0
         } else {
-            self.space.probe_count * PROBE_REP_BASE_RATE * (self.space.probe_rep + self.artifacts.get_plus_3(ARTIFACT_33))
+            self.space.probe_count * PROBE_REP_BASE_RATE * (self.space.probe_rep as Float + self.artifacts.get_plus_3(ARTIFACT_33))
         };
 
         // Partial Spawn = early slow growth
@@ -349,8 +350,8 @@ impl PaperClips {
         self.space.available_matter += x_rate;
     }
     pub fn exploration_rate_per_tick(&self) -> Clips {
-        let probe_speed = self.space.probe_speed + self.artifacts.get_plus_3(ARTIFACT_19);
-        let probe_nav = self.space.probe_nav + self.artifacts.get_plus_3(ARTIFACT_20);
+        let probe_speed = self.space.probe_speed  as Float + self.artifacts.get_plus_3(ARTIFACT_19);
+        let probe_nav = self.space.probe_nav as Float + self.artifacts.get_plus_3(ARTIFACT_20);
         let x_rate = self.space.probe_count.floor() * PROBE_X_BASE_RATE * probe_speed * probe_nav;
         x_rate.as_u256().min(TOTAL_MATTER - self.space.found_matter)
     }

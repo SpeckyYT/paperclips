@@ -919,7 +919,7 @@ impl Gui {
         let level = pc.space.probe_design_level(design);
         let can_raise = pc.space.probe_design_trust_used() < pc.space.probe_trust;
         ui.horizontal(|ui| {
-            ui.add_enabled_ui(level > 0.0, |ui| {
+            ui.add_enabled_ui(level > 0, |ui| {
                 if ui.button("<").clicked() {
                     pc.adjust_probe_design(design, false);
                 }
