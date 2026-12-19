@@ -61,7 +61,7 @@ pub struct Factory {
     pub factory_level: Float,
     pub max_factory_level: Float,
     /// # factoryRate
-    pub factory_rate: Float, // TODO: change to u64 (max is 1000000000*100*1000 => 46.5 bits)
+    pub factory_rate: Float,
     /// # factoryBoost
     pub factory_boost: Float,
     /// # factoryBill

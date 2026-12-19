@@ -11,6 +11,8 @@ pub type Float = f64;
 // `2^64 * 10ms = 5.846 * 10^9 years`, no need to use bigger sizes
 pub type Ticks = u64;
 
+pub type MilestoneFlag = u8;
+
 pub mod business;
 pub mod console;
 pub mod wire;
@@ -34,7 +36,7 @@ pub(crate) mod serde_adapters;
 pub struct PaperClips {
     pub ticks: Ticks,
 
-    pub milestone_flag: u8, // TODO: enum maybe?
+    pub milestone_flag: MilestoneFlag,
     pub human_flag: bool,
 
     pub console: Console,
@@ -104,7 +106,6 @@ impl PaperClips {
             self.quantum_compute_update();
         }
 
-        // update_stats(); // TODO: dismantle
         self.manage_projects();
         // why does it happen twice lmao
         self.milestone_check();
