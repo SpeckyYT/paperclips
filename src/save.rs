@@ -20,13 +20,13 @@ pub struct SaveFile {
 pub struct SaveState {
     pub selected_slot: usize,
     pub status: Option<String>,
-    pub(crate) slots: Vec<Option<SaveFile>>,
+    pub(crate) slots: Vec<SaveFile>,
 }
 
 impl SaveState {
     pub fn new() -> Self {
         Self {
-            selected_slot: 1,
+            selected_slot: 0,
             ..Self::default()
         }
     }
@@ -70,7 +70,7 @@ impl Gui {
         }
 
         if let Some(contents) = storage.get_string(SAVE_SLOTS_KEY) {
-            match serde_json::from_str::<Vec<Option<SaveFile>>>(&contents) {
+            match deserialize_save_slots(&contents) {
                 Ok(slots) => self.save.slots = slots,
                 Err(error) => eprintln!("Could not restore save slots: {error}"),
             }
@@ -89,21 +89,26 @@ impl Gui {
     }
 
     pub fn save_selected_game(&mut self) {
-        if let Err(error) = ensure_save_slot_exists(&mut self.save.slots, self.save.selected_slot) {
+        if let Err(error) = ensure_save_slot_exists(&self.save.slots, self.save.selected_slot) {
             self.save.status = Some(format!("Save failed: {error}"));
             return;
         }
-        self.save.slots[self.save.selected_slot - 1] =
-            Some(SaveFile::new(self.paperclips.clone()));
-        self.save.status = Some(format!("Saved to slot {}.", self.save.selected_slot));
+        let save = SaveFile::new(self.paperclips.clone());
+        if self.save.selected_slot == self.save.slots.len() {
+            self.save.slots.push(save);
+        } else {
+            self.save.slots[self.save.selected_slot] = save;
+        }
+        self.save.status = Some(format!(
+            "Saved to slot {}.",
+            self.save.selected_slot.saturating_add(1)
+        ));
     }
 
     pub fn ensure_selected_save_slot(&mut self) {
-        if let Err(error) =
-            ensure_save_slot_exists(&mut self.save.slots, self.save.selected_slot)
-        {
+        if let Err(error) = ensure_save_slot_exists(&self.save.slots, self.save.selected_slot) {
             self.save.status = Some(error);
-            self.save.selected_slot = self.save.slots.len().saturating_add(1);
+            self.save.selected_slot = self.save.slots.len();
         }
     }
 
@@ -111,35 +116,71 @@ impl Gui {
         let result = self
             .save
             .slots
-            .get(self.save.selected_slot.saturating_sub(1))
-            .ok_or_else(|| format!("Invalid save slot: {}", self.save.selected_slot))
-            .and_then(|slot| {
-                slot.clone()
-                    .ok_or_else(|| format!("Slot {} is empty.", self.save.selected_slot))?
-                    .into_game()
-            });
+            .get(self.save.selected_slot)
+            .ok_or_else(|| {
+                format!(
+                    "Invalid save slot: {}",
+                    self.save.selected_slot.saturating_add(1)
+                )
+            })
+            .and_then(|slot| slot.clone().into_game());
 
         self.save.status = Some(match result {
             Ok(game) => {
                 self.paperclips = game;
-                format!("Loaded slot {}.", self.save.selected_slot)
+                format!(
+                    "Loaded slot {}.",
+                    self.save.selected_slot.saturating_add(1)
+                )
             }
             Err(error) => format!("Load failed: {error}"),
         });
     }
+
+    pub fn delete_selected_save_game(&mut self) {
+        if self.save.selected_slot >= self.save.slots.len() {
+            self.save.status = Some(format!(
+                "Delete failed: Slot {} is empty.",
+                self.save.selected_slot.saturating_add(1)
+            ));
+            return;
+        }
+
+        self.save.slots.remove(self.save.selected_slot);
+        self.save.selected_slot = self.save.selected_slot.min(self.save.slots.len());
+        self.save.status = Some(format!(
+            "Deleted slot {}.",
+            self.save.selected_slot.saturating_add(1)
+        ));
+    }
 }
 
 fn ensure_save_slot_exists(
-    slots: &mut Vec<Option<SaveFile>>,
+    slots: &[SaveFile],
     selected_slot: usize,
 ) -> Result<(), String> {
-    if selected_slot == 0 || selected_slot > slots.len().saturating_add(1) {
-        return Err(format!("Invalid save slot: {selected_slot}"));
-    }
     if selected_slot > slots.len() {
-        slots.push(None);
+        return Err(format!(
+            "Invalid save slot: {}",
+            selected_slot.saturating_add(1)
+        ));
     }
     Ok(())
+}
+
+fn deserialize_save_slots(contents: &str) -> Result<Vec<SaveFile>, String> {
+    match serde_json::from_str::<Vec<SaveFile>>(contents) {
+        Ok(slots) => Ok(slots),
+        Err(current_format_error) => {
+            serde_json::from_str::<Vec<Option<SaveFile>>>(contents)
+                .map(|slots| slots.into_iter().flatten().collect())
+                .map_err(|legacy_format_error| {
+                    format!(
+                        "{current_format_error}; legacy format: {legacy_format_error}"
+                    )
+                })
+        }
+    }
 }
 
 #[cfg(test)]
