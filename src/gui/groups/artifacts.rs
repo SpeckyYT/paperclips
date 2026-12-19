@@ -1,8 +1,8 @@
-use eframe::egui::{Color32, Frame, Image, Sense, Sides, Theme, Ui, Vec2};
+use eframe::egui::{Color32, CornerRadius, Frame, Image, Sense, Sides, Theme, Ui, Vec2};
 use itertools::Itertools;
 use paperclips::artifact::{Artifact, ArtifactKind, MAX_ACTIVE_ARTIFACTS, UnlockedArtifacts};
 
-use crate::gui::Gui;
+use crate::gui::{DrawingState, Gui};
 
 const UNLOCKED_ARTIFACTS_PER_LINE: usize = MAX_ACTIVE_ARTIFACTS * 3 / 2;
 
@@ -40,6 +40,7 @@ fn artifact_image(artifact: &Artifact, image_size: f32, selected: bool, theme: T
         .bg_fill(bg)
         .tint(fg)
         .fit_to_exact_size(Vec2::splat(image_size))
+        .corner_radius(CornerRadius::same(3))
         .sense(Sense::click())
 }
 
@@ -59,7 +60,7 @@ impl Gui {
                 },
                 |ui| {
                     if ui.button("Map").clicked() {
-                        // TODO: open map
+                        self.drawing_state = DrawingState::Map;
                     }
                 }
             );

@@ -2,7 +2,7 @@ use std::cmp::Ordering;
 
 use serde::{Deserialize, Serialize};
 
-use crate::{PaperClips, artifact::{ARTIFACT_22, ARTIFACT_40, ARTIFACT_41, ARTIFACT_42}, core::Float};
+use crate::{PaperClips, Prestige, artifact::{ARTIFACT_22, ARTIFACT_40, ARTIFACT_41, ARTIFACT_42}, core::Float};
 
 pub const CREATIVITY_THRESHOLD: Float = 400.0;
 pub const MEM_SIZE: u32 = 1000;
@@ -50,7 +50,7 @@ pub struct Computational {
     /// # creativityOn
     pub creativity_flag: bool,
     /// # prestigeS
-    pub prestige_s: u32,
+    pub prestige_s: Prestige,
 }
 
 impl Default for Computational {

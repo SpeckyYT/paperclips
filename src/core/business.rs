@@ -3,7 +3,7 @@ use std::collections::VecDeque;
 use ethnum::{AsU256, U256};
 use serde::{Deserialize, Serialize};
 
-use crate::{Float, PaperClips, artifact::{ARTIFACT_18, ARTIFACT_43}, end::Dismantle, util::{floor_to, round_to}};
+use crate::{Float, PaperClips, Prestige, artifact::{ARTIFACT_18, ARTIFACT_43}, end::Dismantle, util::{floor_to, round_to}};
 
 pub type Clips = U256;
 
@@ -30,7 +30,7 @@ pub struct Business {
     /// # demandBoost
     pub demand_boost: Float,
     /// # prestigeU
-    pub prestige_u: u32,
+    pub prestige_u: Prestige,
     
     /// # revPerSecFlag
     pub rev_per_sec_flag: bool,

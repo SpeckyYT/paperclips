@@ -17,6 +17,7 @@ pub const INCH_ES: (&str, &str) = ("inch", "inches");
 pub mod strategy;
 pub mod combat;
 pub mod artifacts;
+pub mod map;
 pub mod cheat;
 
 impl Gui {

@@ -32,6 +32,8 @@ pub mod cheat;
 pub mod rng;
 pub(crate) mod serde_adapters;
 
+pub type Prestige = u32;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PaperClips {
     pub ticks: Ticks,

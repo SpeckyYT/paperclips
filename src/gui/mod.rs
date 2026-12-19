@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use eframe::{
-    App, Frame, Storage, egui::{CentralPanel, Panel, ScrollArea, Ui}
+    App, Frame, Storage, egui::{CentralPanel, Panel, Rect, ScrollArea, Ui}
 };
 use ethnum::AsU256;
 use paperclips::{PaperClips, end::Dismantle, u256, util::number_cruncher};
@@ -18,9 +18,19 @@ pub mod threnody;
 pub mod secrets;
 pub mod cheats;
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum DrawingState {
+    #[default]
+    Normal,
+    Map,
+}
+
 pub struct Gui {
     pub paperclips: PaperClips,
     pub save: SaveState,
+
+    drawing_state: DrawingState,
+    map_rect: Rect,
 
     update_timings: UpdateTimings,
 
@@ -37,6 +47,9 @@ impl Default for Gui {
             paperclips: PaperClips::default(),
             save: SaveState::new(),
             
+            drawing_state: DrawingState::default(),
+            map_rect: Rect::ZERO,
+
             update_timings: UpdateTimings::default(),
 
             threnody: Threnody::default(),
@@ -74,66 +87,73 @@ impl App for Gui {
 
         // #topDiv
         CentralPanel::default().show(ui, |ui| {
-            let paperclips_count = match (self.paperclips.milestone_flag, self.paperclips.end.dismantle) {
-                (..15, _) => self.paperclips.business.clips,
-                (15.., Dismantle::None) => u256!(29999999999999900000000000000000000000000000000000000000),
-                (15.., Dismantle::Probes) => u256!(29999999999999999999999999999999999999000000000000000000),
-                (15.., Dismantle::Swarm) => u256!(29999999999999999999999999999999999999999999999000000000),
-                (15.., Dismantle::Factories) => u256!(29999999999999999999999999999999999999999999999999999900),
-                // should be (15.., Dismantle::Strategy..) but ranges don't work on enums. since `0..=3` are consumed, doing `_` is equal to `Strategy..`
-                (15.., _) => {
-                    let mut clips = u256!(29999999999999999999999999999999999999999999999999999900);
-                    clips += self.paperclips.end.final_clips.as_u256();
-                    clips
-                },
-            };
-            let resp = ui.heading(format!("Paperclips: {paperclips_count}"))
-                .on_hover_ui(|ui| { ui.label(number_cruncher(paperclips_count, Some(1))); });
+            match self.drawing_state {
+                DrawingState::Normal => {
+                    ScrollArea::vertical().show(ui, |ui| {
+                        let paperclips_count = match (self.paperclips.milestone_flag, self.paperclips.end.dismantle) {
+                            (..15, _) => self.paperclips.business.clips,
+                            (15.., Dismantle::None) => u256!(29999999999999900000000000000000000000000000000000000000),
+                            (15.., Dismantle::Probes) => u256!(29999999999999999999999999999999999999000000000000000000),
+                            (15.., Dismantle::Swarm) => u256!(29999999999999999999999999999999999999999999999000000000),
+                            (15.., Dismantle::Factories) => u256!(29999999999999999999999999999999999999999999999999999900),
+                            // should be (15.., Dismantle::Strategy..) but ranges don't work on enums. since `0..=3` are consumed, doing `_` is equal to `Strategy..`
+                            (15.., _) => {
+                                let mut clips = u256!(29999999999999999999999999999999999999999999999999999900);
+                                clips += self.paperclips.end.final_clips.as_u256();
+                                clips
+                            },
+                        };
+                        let resp = ui.heading(format!("Paperclips: {paperclips_count}"))
+                            .on_hover_ui(|ui| { ui.label(number_cruncher(paperclips_count, Some(1))); });
 
-            self.paperclips_button_secret(resp);
+                        self.paperclips_button_secret(resp);
 
-            ScrollArea::vertical().show(ui, |ui| {
-                ui.columns_const(|[left, middle, right]| {
-                    // #leftColumn
-                    // LEFT COLUMN
-                    self.draw_make_paperclip(left);
-
-                    // human_flag == true
-                    self.draw_business_group(left);
-                    self.draw_manufacturing_group(left);
-                    // human_flag == false
-                    self.draw_creation_group(left);
-                    self.draw_wire_production_group(left);
-                    self.draw_space_group(left);
-
-                    #[cfg(debug_assertions)]
-                    {
-                        left.add_space(30.0);
-                        self.draw_cheats_group(left);
-                    }
-
-                    // #middleColumn
-                    // MIDDLE COLUMN
-                    self.draw_computational_group(middle);
-                    self.draw_swarm_computing_group(middle);
-                    self.draw_swarm_slider_group(middle);
-                    self.draw_quantum_computing_group(middle);
-                    self.draw_projects_group(middle);
-
-                    // #rightColumn
-                    // RIGHT COLUMN
-                    self.draw_investments_group(right);
-                    self.draw_strategy_group(right);
-
-                    self.draw_combat_group(right);
-                    self.draw_honor_group(right);
-                    self.draw_probe_design_group(right);
-
-                    self.draw_power_group(right);
-                    
-                    self.draw_artifacts_group(right);
-                });
-            });
+                        ui.columns_const(|[left, middle, right]| {
+                            // #leftColumn
+                            // LEFT COLUMN
+                            self.draw_make_paperclip(left);
+        
+                            // human_flag == true
+                            self.draw_business_group(left);
+                            self.draw_manufacturing_group(left);
+                            // human_flag == false
+                            self.draw_creation_group(left);
+                            self.draw_wire_production_group(left);
+                            self.draw_space_group(left);
+        
+                            #[cfg(debug_assertions)]
+                            {
+                                left.add_space(30.0);
+                                self.draw_cheats_group(left);
+                            }
+        
+                            // #middleColumn
+                            // MIDDLE COLUMN
+                            self.draw_computational_group(middle);
+                            self.draw_swarm_computing_group(middle);
+                            self.draw_swarm_slider_group(middle);
+                            self.draw_quantum_computing_group(middle);
+                            self.draw_projects_group(middle);
+        
+                            // #rightColumn
+                            // RIGHT COLUMN
+                            self.draw_investments_group(right);
+                            self.draw_strategy_group(right);
+        
+                            self.draw_combat_group(right);
+                            self.draw_honor_group(right);
+                            self.draw_probe_design_group(right);
+        
+                            self.draw_power_group(right);
+                            
+                            self.draw_artifacts_group(right);
+                        });
+                    });
+                }
+                DrawingState::Map => {
+                    self.draw_map(ui);
+                }
+            }
         });
     }
 }
