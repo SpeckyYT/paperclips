@@ -89,8 +89,8 @@ impl Default for Business {
     fn default() -> Self {
         Self {
             funds: 0.0,
-            clips: Clips::new(0),
-            unsold_clips: Clips::new(0),
+            clips: Clips::ZERO,
+            unsold_clips: Clips::ZERO,
             margin: 0.25,
             demand: 5.0,
             ad_cost: 100.0,
@@ -118,11 +118,11 @@ impl Default for Business {
             mega_clipper_fractional_output: 0.0,
             mega_clipper_cost: 500.0,
 
-            prev_clips: U256::new(0),
-            clip_rate_temp: U256::new(0),
-            clip_rate: U256::new(0),
+            prev_clips: Clips::ZERO,
+            clip_rate_temp: Clips::ZERO,
+            clip_rate: Clips::ZERO,
 
-            unused_clips: Clips::new(0),
+            unused_clips: Clips::ZERO,
         }
     }
 }
@@ -148,7 +148,7 @@ impl PaperClips {
             self.end.final_clips += 1;
         }
 
-        if self.wire.count > Clips::new(0) {
+        if self.wire.count > Clips::ZERO {
             let amount = amount.min(self.wire.count);
 
             self.create_clips(amount.as_u256());

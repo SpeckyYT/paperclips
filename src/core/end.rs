@@ -50,7 +50,7 @@ impl PaperClips {
             let dismantled_chips = QCHIPS_DISMANTLING.partition_point(|&threshold| self.end.timer4 >= threshold);
             self.qchips.activated = (QCHIPS_DISMANTLING.len() - dismantled_chips) as _;
             if QCHIPS_DISMANTLING.contains(&self.end.timer4) {
-                self.wire.count += Clips::new(1);
+                self.wire.count += Clips::ONE;
             }
             if self.end.timer4 >= 250 {
                 self.qchips.q_flag = false;
@@ -74,7 +74,7 @@ impl PaperClips {
         if self.projects.is_active(PROJECT_215) {
             self.end.timer5 = self.end.timer5.saturating_add(1);
         }
-        if self.projects.is_active(PROJECT_216) && self.wire.count == Clips::new(0) {
+        if self.projects.is_active(PROJECT_216) && self.wire.count == Clips::ZERO {
             self.end.timer6 = self.end.timer6.saturating_add(1);
         }
 

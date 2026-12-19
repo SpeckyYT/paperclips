@@ -1,9 +1,9 @@
 use std::{borrow::Cow, time::{Duration, Instant}};
 
-use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, Image, Pos2, Rect, RichText, Sense, Sides, Slider, Ui, Vec2};
+use eframe::egui::{Color32, ComboBox, CornerRadius, CursorIcon, Frame, Rect, RichText, Sense, Slider, Ui, Vec2};
 use egui_extras::{Column, TableBuilder};
 use ethnum::AsU256;
-use paperclips::{Float, artifact::{ARTIFACT_02, ARTIFACTS, ArtifactKind, MAX_ACTIVE_ARTIFACTS, UnlockedArtifacts}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_127, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{MAX_TRUST_COST, PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_and_plural, number_cruncher, time_cruncher}};
+use paperclips::{Float, artifact::{ARTIFACT_02, ARTIFACTS}, business::Clips, console::{Console, MAX_MESSAGES_SIZE}, end::Dismantle, factory::{SYNCH_COST, SwarmStatus}, investments::{MAX_STOCKS, Riskiness}, project::{PROJECT_121, PROJECT_127, PROJECT_131, PROJECT_148, ProjectStatus}, qchips::QOPS_FADE_TIME, space::{MAX_TRUST_COST, PROBE_COST, ProbeDesign, TOTAL_MATTER}, strategy::TourneyDisplay, util::{blink, number_and_plural, number_cruncher, time_cruncher}};
 use strum::IntoEnumIterator;
 
 use crate::gui::Gui;
@@ -16,15 +16,16 @@ pub const INCH_ES: (&str, &str) = ("inch", "inches");
 
 pub mod strategy;
 pub mod combat;
+pub mod artifacts;
 pub mod cheat;
 
 impl Gui {
     // #leftColumn
     pub fn draw_make_paperclip(&mut self, ui: &mut Ui) {
         let pc = &mut self.paperclips;
-        ui.add_enabled_ui(pc.wire.count >= Clips::new(1), |ui| {
+        ui.add_enabled_ui(pc.wire.count >= Clips::ONE, |ui| {
             if ui.button("Make Paperclip").clicked() {
-                pc.clip_click(1.as_u256());
+                pc.clip_click(Clips::ONE);
             }
         });
     }
@@ -1249,117 +1250,6 @@ impl Gui {
             }
             if ui.button("Reset").clicked() {
                 self.paperclips.reset();
-            }
-        });
-    }
-
-    pub fn draw_artifacts_group(&mut self, ui: &mut Ui) {
-        let pc = &mut self.paperclips;
-
-        if pc.artifacts.unlocked_artifacts.is_empty() && pc.artifacts.active_artifacts.is_empty() { return }
-
-        let spacing_width = ui.style().spacing.item_spacing.x;
-        let available_width = ui.available_width() - spacing_width;
-        let inner_group_margin = 6.0;
-        let total_spacings = spacing_width * (MAX_ACTIVE_ARTIFACTS + 1) as f32 + (inner_group_margin * 2.0 * MAX_ACTIVE_ARTIFACTS as f32);
-        let image_size = (available_width - total_spacings) / MAX_ACTIVE_ARTIFACTS as f32;
-
-        ui.group(|ui| {
-            Sides::new().show(ui,
-                |ui| {
-                    ui.heading("Artifacts");
-                },
-                |ui| {
-                    if ui.button("Map").clicked() {
-                        // TODO: open map
-                    }
-                }
-            );
-
-            ui.label("Active Artifacts");
-            ui.horizontal(|ui| {
-                let active_top_left = ui.next_widget_position();
-                for i in 0..MAX_ACTIVE_ARTIFACTS {
-                    let current_active_artifact = pc.artifacts.active_artifacts.get(i).copied();
-                    ui.group(|ui| {
-                        match current_active_artifact {
-                            Some(artifact) => {
-                                let resp = ui.add(
-                                    Image::new(artifact.icon.clone())
-                                    .fit_to_exact_size(Vec2::splat(image_size))
-                                    .sense(Sense::click())
-                                );
-                                if resp.clicked() {
-                                    pc.artifacts.selected_artifact = Some(artifact);
-                                }
-                            }
-                            None => {
-                                // TODO: check why this is a few pixels below the image one
-                                let top_left = Pos2::new(ui.next_widget_position().x, active_top_left.y);
-                                let bottom_right = top_left + Vec2::splat(image_size);
-                                ui.allocate_rect(Rect { min: top_left, max: bottom_right }, Sense::empty());
-                            }
-                        }
-                    });
-                }
-            });
-
-            let mut compression_artifacts = UnlockedArtifacts::new();
-            let mut alien_artifacts = UnlockedArtifacts::new();
-            for artifact in &pc.artifacts.unlocked_artifacts {
-                match artifact.kind {
-                    ArtifactKind::Compression => compression_artifacts.push(*artifact),
-                    ArtifactKind::Alien => alien_artifacts.push(*artifact),
-                }
-            }
-
-            for (label, artifact_group) in [
-                ("Compression Artifacts", &compression_artifacts),
-                ("Alien Artifacts", &alien_artifacts),
-            ] {
-                ui.separator();
-                ui.label(label);
-                ui.group(|ui| {
-                    ui.horizontal(|ui| {
-                        for &artifact in artifact_group {
-                            if ui.image(artifact.icon.clone()).interact(Sense::click()).clicked() {
-                                pc.artifacts.selected_artifact = Some(artifact);
-                            }
-                        }
-                    });
-                });
-            }
-
-            if let Some(selected_artifact) = pc.artifacts.selected_artifact {
-                ui.separator();
-
-                ui.heading(selected_artifact.title);
-                ui.label(selected_artifact.description);
-
-                let is_full = pc.artifacts.active_artifacts.is_full();
-                let active_index = pc.artifacts
-                    .active_artifacts
-                    .iter()
-                    .position(|artifact| artifact.index == selected_artifact.index);
-                let button_text = match (active_index, is_full) {
-                    (None, true) => None,
-                    (None, false) => Some("Activate"),
-                    (Some(_), _) => Some("Deactivate"),
-                };
-
-                if let Some(button_text) = button_text {
-                    if ui.button(button_text).clicked() {
-                        match active_index {
-                            Some(i) => {
-                                pc.artifacts.deactivate_artifact(i);
-                            }
-                            None => {
-                                pc.activate_artifact(selected_artifact);
-                            }
-                        }
-                        pc.artifacts.selected_artifact = None;
-                    }
-                }
             }
         });
     }

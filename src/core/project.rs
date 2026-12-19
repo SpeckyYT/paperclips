@@ -186,7 +186,7 @@ projects! {
         trigger: |pc|
             pc.investments.port_total() < pc.wire.cost &&
             pc.business.funds < pc.wire.cost &&
-            pc.wire.count == Clips::new(1) && pc.business.unsold_clips == Clips::new(0),
+            pc.wire.count == Clips::ONE && pc.business.unsold_clips == Clips::ZERO,
         cost: ("(1 Trust)", |pc| req_trust(-100)(pc)),
         effect: |pc| {
             pc.computational.trust -= 1;
@@ -711,7 +711,7 @@ projects! {
     PROJECT_46 {
         title: "Space Exploration",
         description: "Dismantle terrestrial facilities, and expand throughout the universe",
-        trigger: |pc| !pc.human_flag && pc.space.available_matter == Clips::new(0),
+        trigger: |pc| !pc.human_flag && pc.space.available_matter == Clips::ZERO,
         cost: (
             "(120,000 ops, 10,000,000 MW-seconds, 5 oct clips)",
             |pc| pc.computational.operations >= 120000.0 && pc.factory.stored_power >= 10000000.0 && pc.business.unused_clips >= FIVE_OCTILLION_CLIPS,

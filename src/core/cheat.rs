@@ -40,7 +40,7 @@ impl PaperClips {
     }
 
     pub fn zero_matter(&mut self) {
-        self.space.available_matter = Clips::new(0);
+        self.space.available_matter = Clips::ZERO;
         self.console.push("you just cheated");
     }
 }

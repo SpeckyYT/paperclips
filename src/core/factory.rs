@@ -420,9 +420,9 @@ impl PaperClips {
     pub fn update_swarm(&mut self) {
         self.factory.swarm_gifts = self.factory.swarm_gifts.max(0.0);
 
-        if self.space.available_matter == Clips::new(0) && self.factory.harvester_level + self.factory.wire_drone_level >= 1.0 {
+        if self.space.available_matter == Clips::ZERO && self.factory.harvester_level + self.factory.wire_drone_level >= 1.0 {
             self.factory.boredom_level += 1;
-        } else if self.space.available_matter > Clips::new(0) && self.factory.boredom_level > 0 {
+        } else if self.space.available_matter > Clips::ZERO && self.factory.boredom_level > 0 {
             self.factory.boredom_level -= 1;
         }
 
@@ -492,7 +492,7 @@ impl PaperClips {
     }
 
     pub fn acquire_matter(&mut self) {
-        self.factory.acquired_matter_per_tick = if self.space.available_matter > Clips::new(0) {
+        self.factory.acquired_matter_per_tick = if self.space.available_matter > Clips::ZERO {
             let h = self.factory.harvester_level.floor();
 
             let dbsth = if self.factory.drone_boost > 1.0 {

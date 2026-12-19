@@ -44,6 +44,13 @@ impl Artifacts {
         }
     }
     #[inline]
+    pub fn select_artifact(&mut self, artifact: &'static Artifact) {
+        self.selected_artifact = match self.selected_artifact == Some(artifact) {
+            true => None,
+            false => Some(artifact),
+        };
+    }
+    #[inline]
     pub fn is_active(&self, artifact: impl AsRef<Artifact>) -> bool {
         self.active_artifacts.contains(&artifact.as_ref())
     }
@@ -70,8 +77,7 @@ pub struct Artifact {
     pub kind: ArtifactKind,
     /// (world, sim level)
     pub position: (u32, u32),
-
-    /// icon name, automatically generated
+    /// icon, automatically loaded
     pub icon: ImageSource<'static>,
     /// Doesn't exist in the original, but is useful
     pub index: usize,
@@ -172,7 +178,6 @@ macro_rules! artifacts {
     };
 }
 
-// TODO: implement all artifacts
 artifacts! {
     ARTIFACT_22 {
         title: "Kolmogorov's Boundary",

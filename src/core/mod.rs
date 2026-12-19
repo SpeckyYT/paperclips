@@ -117,7 +117,7 @@ impl PaperClips {
             *prev_clips = *clips;
         } else {
             *clip_rate = *clip_rate_temp;
-            *clip_rate_temp = Clips::new(0);
+            *clip_rate_temp = Clips::ZERO;
         }
 
         // Stock Report
@@ -275,7 +275,7 @@ impl PaperClips {
 
     pub fn milestone_check(&mut self) {
         if !self.computational.comp_flag && (
-            self.business.unsold_clips == Clips::new(0) && self.business.funds < self.wire.cost && self.wire.count == Clips::new(1)
+            self.business.unsold_clips == Clips::ZERO && self.business.funds < self.wire.cost && self.wire.count == Clips::ONE
             || self.business.clips >= Clips::new(2000)
         ) {
             self.computational.comp_flag = true;
@@ -321,7 +321,7 @@ impl PaperClips {
             [13] (self.space.space_flag) => time "Terrestrial resources fully utilized";
             [14] (
                 (self.business.clips >= TOTAL_MATTER)
-                || (self.space.found_matter >= TOTAL_MATTER && self.space.available_matter == Clips::new(0) && self.wire.count == Clips::new(0))
+                || (self.space.found_matter >= TOTAL_MATTER && self.space.available_matter == Clips::ZERO && self.wire.count == Clips::ZERO)
             ) => time "Universal Paperclips achieved";
         }
     }
