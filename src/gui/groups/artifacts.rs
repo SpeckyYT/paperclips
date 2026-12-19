@@ -1,4 +1,4 @@
-use eframe::egui::{Color32, Frame, Image, Pos2, Rect, Sense, Sides, Theme, Ui, Vec2};
+use eframe::egui::{Color32, Frame, Image, Sense, Sides, Theme, Ui, Vec2};
 use itertools::Itertools;
 use paperclips::artifact::{Artifact, ArtifactKind, MAX_ACTIVE_ARTIFACTS, UnlockedArtifacts};
 
@@ -66,7 +66,6 @@ impl Gui {
 
             ui.label("Active Artifacts");
             ui.horizontal(|ui| {
-                let active_top_left = ui.next_widget_position();
                 for i in 0..MAX_ACTIVE_ARTIFACTS {
                     let current_active_artifact = pc.artifacts.active_artifacts.get(i).copied();
 
@@ -82,10 +81,7 @@ impl Gui {
                                 }
                             }
                             None => {
-                                // TODO: check why this is a few pixels below the image one
-                                let top_left = Pos2::new(ui.next_widget_position().x, active_top_left.y);
-                                let bottom_right = top_left + Vec2::splat(active_artifacts_image_size);
-                                ui.allocate_rect(Rect { min: top_left, max: bottom_right }, Sense::empty());
+                                ui.allocate_exact_size(Vec2::splat(active_artifacts_image_size), Sense::empty());
                             }
                         }
                     });
